@@ -18,10 +18,11 @@ import (
 // Session is one person at the app: a browser context of its own (its own cookies), so two sessions in one story are
 // two people at two machines.
 type Session struct {
-	app   *RunningApp
-	ctx   context.Context
-	base  string // the app as this session's machine reaches it
-	scope string // CSS prefix of the screen on show after OpenScreen: the chassis keeps every screen mounted
+	app    *RunningApp
+	ctx    context.Context
+	base   string // the app as this session's machine reaches it
+	scope  string // CSS prefix of the screen on show after OpenScreen: the chassis keeps every screen mounted
+	errors []string
 }
 
 // NewSession opens a fresh browser context on this machine (loopback): nobody signed in.
@@ -44,10 +45,32 @@ func (a *RunningApp) NewSessionOnAnotherDevice() *Session {
 func (a *RunningApp) newSession(base string) *Session {
 	a.t.Helper()
 	ctx, _ := chromedp.NewContext(a.browser, chromedp.WithNewBrowserContext())
+	s := &Session{app: a, ctx: ctx, base: base}
+	chromedp.ListenTarget(ctx, func(ev any) {
+		switch e := ev.(type) {
+		case *runtime.EventExceptionThrown:
+			s.errors = append(s.errors, "exception: "+e.ExceptionDetails.Text)
+		case *runtime.EventConsoleAPICalled:
+			if e.Type == runtime.APITypeError || e.Type == runtime.APITypeWarning || e.Type == runtime.APITypeLog {
+				var parts []string
+				for _, arg := range e.Args {
+					if arg.Value != nil {
+						parts = append(parts, string(arg.Value))
+					} else if arg.Description != "" {
+						parts = append(parts, arg.Description)
+					}
+				}
+				line := strings.Join(parts, " ")
+				if e.Type != runtime.APITypeLog || strings.Contains(line, "panic") || strings.Contains(line, "goroutine") || strings.Contains(line, ".go:") {
+					s.errors = append(s.errors, string(e.Type)+": "+line)
+				}
+			}
+		}
+	})
 	if err := chromedp.Run(ctx); err != nil {
 		a.t.Fatalf("apptest: new browser context: %v", err)
 	}
-	return &Session{app: a, ctx: ctx, base: base}
+	return s
 }
 
 // OpenHome loads the app's front door ("/").
@@ -61,9 +84,9 @@ func (s *Session) OpenHome() *Session {
 func (s *Session) OpenScreen(screenID string) *Session {
 	s.app.t.Helper()
 	s.do("open screen "+screenID, chromedp.Navigate(s.base+"/#"+screenID))
-	// Every screen stays mounted (a list per screen); the one on show carries widget.Current. From here on, fields and
-	// buttons are looked for inside it only.
-	s.scope = `[` + widget.Current.Key() + `="` + widget.Current.Value() + `"] `
+	// Every screen stays mounted while leaving (layout.Deck); scope to THIS screen's active panel (data-id + data-current)
+	// so nested widgets that also use widget.Current (e.g. calendarslider) on a leaving screen can never be matched.
+	s.scope = `[data-id="` + screenID + `"][` + widget.Current.Key() + `="` + widget.Current.Value() + `"] `
 	s.waitFor("screen "+screenID+" on show", `document.querySelector(`+jsString(s.scope+"*")+`) !== null`)
 	return s
 }
@@ -89,12 +112,75 @@ func (s *Session) StatusOf(path string) int {
 	return status
 }
 
+// PostStatus sends a JSON POST to path with this session's cookies and returns the HTTP status: how a story verifies
+// the server refuses an unauthorized write, not only that the screen hides the button.
+func (s *Session) PostStatus(path, jsonBody string) int {
+	s.app.t.Helper()
+	var status int
+	ctx, cancel := context.WithTimeout(s.ctx, stepTimeout)
+	defer cancel()
+	err := chromedp.Run(ctx, chromedp.Evaluate(
+		`fetch(`+jsString(path)+`, {method: "POST", credentials: "same-origin", headers: {"Content-Type": "application/json"}, body: `+jsString(jsonBody)+`}).then(r => r.status)`,
+		&status,
+		func(p *runtime.EvaluateParams) *runtime.EvaluateParams { return p.WithAwaitPromise(true) }))
+	if err != nil {
+		s.fail("post status of "+path, err.Error())
+	}
+	return status
+}
+
+// Check ticks the checkbox named after its model field, if it is not ticked yet, and leaves it: the change commits
+// as when a person ticks it.
+//
+// Example: s.Check("is_active")
+func (s *Session) Check(field string) *Session {
+	s.app.t.Helper()
+	sel := s.scope + `input[type="checkbox"][name="` + field + `"]`
+	var ok bool
+	s.do("check "+field, chromedp.WaitReady(sel, chromedp.ByQuery),
+		chromedp.Evaluate(`(function(){var el=document.querySelector(`+jsString(sel)+`);if(!el)return false;if(!el.checked){el.click()}`+
+			`el.dispatchEvent(new Event("change",{bubbles:true}));el.blur();return el.checked})()`, &ok))
+	if !ok {
+		s.fail("check "+field, "the checkbox did not stay ticked")
+	}
+	return s
+}
+
+// ChooseOption picks the option at index n (0 = the first) of the select named field and leaves it, as a person
+// choosing from a list does; the commit fires on the change. Waits until the select has at least n+1 options
+// (options loaded from the server arrive asynchronously).
+//
+// Example: s.ChooseOption("device_id", 1)
+func (s *Session) ChooseOption(field string, n int) *Session {
+	s.app.t.Helper()
+	sel := s.scope + `select[name="` + field + `"]`
+	s.waitFor("wait for option "+itoa(n)+" of "+field,
+		`(function(){var el=document.querySelector(`+jsString(sel)+`);return !!el && el.options.length>`+itoa(n)+`})()`)
+	var ok bool
+	s.do("choose option "+itoa(n)+" of "+field,
+		chromedp.Evaluate(`(function(){var el=document.querySelector(`+jsString(sel)+`);if(!el||el.options.length<=`+itoa(n)+`)return false;`+
+			`el.selectedIndex=`+itoa(n)+`;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));el.blur();return true})()`, &ok))
+	if !ok {
+		s.fail("choose option "+itoa(n)+" of "+field, "no such option")
+	}
+	return s
+}
+
 // FillField types text into the form field named after its model field (form renders name=<field>) and leaves the
-// field, as a person moving on to the next one does: that is the commit forms save on.
+// field, as a person moving on to the next one does: that is the commit forms save on. A time or date field gets its
+// value the way the browser's picker leaves it (HH:MM, YYYY-MM-DD): typing into one depends on the browser's locale.
 func (s *Session) FillField(field, text string) *Session {
 	s.app.t.Helper()
 	sel := s.scope + `[name="` + field + `"]`
-	s.do("fill "+field, chromedp.WaitVisible(sel, chromedp.ByQuery), chromedp.SendKeys(sel, text, chromedp.ByQuery),
+	var picker bool
+	s.do("fill "+field, chromedp.WaitVisible(sel, chromedp.ByQuery),
+		chromedp.Evaluate(`(function(){var el=document.querySelector(`+jsString(sel)+`);return !!el && /^(time|date|datetime-local|month|week)$/.test(el.type)})()`, &picker))
+	if picker {
+		s.do("fill "+field, chromedp.Evaluate(`(function(){var el=document.querySelector(`+jsString(sel)+`);el.focus();el.value=`+jsString(text)+`;`+
+			`el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));el.blur()})()`, nil))
+		return s
+	}
+	s.do("fill "+field, chromedp.SendKeys(sel, text, chromedp.ByQuery),
 		chromedp.Evaluate(`(function(){var el=document.querySelector(`+jsString(sel)+`);if(el){el.dispatchEvent(new Event("change",{bubbles:true}));el.blur()}})()`, nil))
 	return s
 }
@@ -126,19 +212,81 @@ func (s *Session) FindField(field string) *Element {
 // Element is what a story looks for on screen.
 type Element struct {
 	s         *Session
+	parent    *Element // optional: when set, query runs inside parent.js() instead of document
 	sel, what string
+	idx       int    // which match the actions act on: 0 = the first (Nth)
+	text      string // only matches whose visible text contains it (WithText); "" = any
 }
 
-// ExpectVisible waits until at least one such element is on screen.
+// WithAttr keeps only elements whose attribute attr equals value (e.g. a calendar cell's data-date).
+//
+// Example: s.Find(calendarslider.NameCalendarSlider.Class(calendarslider.PartDay)).WithAttr("data-date", "2026-11-30").Child(clsDayButton).Click()
+func (e *Element) WithAttr(attr, value string) *Element {
+	n := *e
+	n.sel = e.sel + `[` + attr + `="` + value + `"]`
+	n.what = e.what + `[` + attr + `=` + value + `]`
+	return &n
+}
+
+// Child narrows the search to descendants wearing the widget class c inside e (preserving e's own WithText/Nth match).
+func (e *Element) Child(c widget.Class) *Element {
+	return &Element{
+		s:      e.s,
+		parent: e,
+		sel:    "." + string(c),
+		what:   e.what + " > " + string(c),
+	}
+}
+
+// WithText keeps only the such elements whose visible text contains text: the option of a list named after a person.
+//
+// Example: s.Find(selectsearch.ClsSsOption).WithText("Dra. Ana Rojas").Click()
+func (e *Element) WithText(text string) *Element {
+	n := *e
+	n.text = text
+	n.what = e.what + " «" + text + "»"
+	return &n
+}
+
+// Nth points at the i-th such element (0 = the first), for a row of look-alike controls with no name of their own,
+// such as the steps of a step indicator.
+//
+// Example: s.Find(stepindicator.ClsStep).Nth(2).Click()
+func (e *Element) Nth(i int) *Element {
+	n := *e
+	n.idx = i
+	n.what = e.what + " #" + itoa(i)
+	return &n
+}
+
+// js is the JavaScript expression of the element the actions act on (undefined when there is no such match).
+func (e *Element) js() string {
+	root := "document"
+	if e.parent != nil {
+		root = e.parent.js()
+		all := `(function(){var p=` + root + `;if(!p)return undefined;var a=Array.from(p.querySelectorAll(` + jsString(e.sel) + `))`
+		if e.text != "" {
+			all += `.filter(function(x){return x.innerText.indexOf(` + jsString(e.text) + `)>=0})`
+		}
+		return all + `;return a[` + itoa(e.idx) + `]})()`
+	}
+	all := `Array.from(document.querySelectorAll(` + jsString(e.sel) + `))`
+	if e.text != "" {
+		all += `.filter(function(x){return x.innerText.indexOf(` + jsString(e.text) + `)>=0})`
+	}
+	return all + `[` + itoa(e.idx) + `]`
+}
+
+// ExpectVisible waits until the matched element is on screen (respects WithText, Nth, WithAttr, Child).
 func (e *Element) ExpectVisible() {
 	e.s.app.t.Helper()
-	e.s.do("expect visible "+e.what, chromedp.WaitVisible(e.sel, chromedp.ByQuery))
+	e.s.waitFor("expect visible "+e.what, `(function(){var el=`+e.js()+`;return !!el && el.getClientRects().length > 0})()`)
 }
 
-// ExpectGone waits until no such element is on the page.
+// ExpectGone waits until no such element is visible on the page (respects WithText, Nth, WithAttr, Child).
 func (e *Element) ExpectGone() {
 	e.s.app.t.Helper()
-	e.s.waitFor("expect gone "+e.what, `document.querySelectorAll(`+jsString(e.sel)+`).length === 0`)
+	e.s.waitFor("expect gone "+e.what, `(function(){var el=`+e.js()+`;return !el || el.getClientRects().length === 0})()`)
 }
 
 // ExpectCount waits until exactly n such elements are on the page.
@@ -156,7 +304,13 @@ func (e *Element) ExpectAtLeast(n int) {
 // ExpectSomeText waits until the first such element shows non-empty text (a message the app wrote).
 func (e *Element) ExpectSomeText() {
 	e.s.app.t.Helper()
-	e.s.waitFor("expect text in "+e.what, `(function(){var el=document.querySelector(`+jsString(e.sel)+`);return !!el && el.innerText.trim() !== ""})()`)
+	e.s.waitFor("expect text in "+e.what, `(function(){var el=`+e.js()+`;return !!el && el.innerText.trim() !== ""})()`)
+}
+
+// ExpectValue waits until the form control (input, textarea, select) holds value want.
+func (e *Element) ExpectValue(want string) {
+	e.s.app.t.Helper()
+	e.s.waitFor("expect value "+want+" in "+e.what, `(function(){var el=`+e.js()+`;return !!el && el.value === `+jsString(want)+`})()`)
 }
 
 // ExpectState waits until the first such element carries the widget state st (widget.Open, widget.Selected…): the
@@ -184,11 +338,23 @@ func (e *Element) Count() int {
 func (e *Element) Click() {
 	e.s.app.t.Helper()
 	var ok bool
-	e.s.do("click "+e.what, chromedp.WaitVisible(e.sel, chromedp.ByQuery),
-		chromedp.Evaluate(`(function(){var el=document.querySelector(`+jsString(e.sel)+`);if(!el)return false;el.click();return true})()`, &ok))
+	e.s.waitFor("wait for "+e.what, `(function(){var el=`+e.js()+`;return !!el && el.getClientRects().length > 0})()`)
+	e.s.do("click "+e.what,
+		chromedp.Evaluate(`(function(){var el=`+e.js()+`;if(!el)return false;el.click();return true})()`, &ok))
 	if !ok {
 		e.s.fail("click "+e.what, "element gone before the click")
 	}
+}
+
+// Search writes query into the input element and presses Enter, as a person typing in a searchbar does.
+func (e *Element) Search(query string) {
+	e.s.app.t.Helper()
+	e.s.waitFor("wait for "+e.what, `(function(){var el=`+e.js()+`;return !!el && el.getClientRects().length > 0})()`)
+	e.s.do("search "+query,
+		chromedp.Evaluate(`(function(){var el=`+e.js()+`;if(!el)return;el.focus();el.value=`+jsString(query)+`;`+
+			`el.dispatchEvent(new Event("input",{bubbles:true}));`+
+			`el.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",code:"Enter",bubbles:true}));`+
+			`el.dispatchEvent(new Event("change",{bubbles:true}))})()`, nil))
 }
 
 // do runs actions with the step timeout; on failure it saves a screenshot and the page's console errors and fails.
@@ -239,7 +405,11 @@ func (s *Session) fail(step, reason string) {
 		shot = filepath.Join(s.app.failDir, strings.ReplaceAll(t.Name(), "/", "_")+".png")
 		_ = os.WriteFile(shot, png, 0o644)
 	}
-	t.Fatalf("step %q failed: %s\nurl: %s\nscreenshot: %s\npage text:\n%s", step, reason, url, shot, text)
+	errLog := ""
+	if len(s.errors) > 0 {
+		errLog = "\nbrowser console:\n" + strings.Join(s.errors, "\n")
+	}
+	t.Fatalf("step %q failed: %s\nurl: %s\nscreenshot: %s%s\npage text:\n%s", step, reason, url, shot, errLog, text)
 }
 
 func jsString(s string) string {

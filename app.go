@@ -103,6 +103,7 @@ type RunningApp struct {
 	t       *testing.T
 	base    string // https://127.0.0.1:<port>
 	port    string
+	dsn     string // the story's own temporary database URL
 	failDir string
 
 	server *exec.Cmd
@@ -120,7 +121,7 @@ func (b *builtApp) start(t *testing.T) *RunningApp {
 	if err != nil {
 		t.Fatalf("apptest: empty database: %v", err)
 	}
-	app := &RunningApp{t: t, drop: drop, failDir: b.failDir, logs: &lockedBuffer{}}
+	app := &RunningApp{t: t, dsn: testDSN, drop: drop, failDir: b.failDir, logs: &lockedBuffer{}}
 
 	mig := exec.Command(b.migrate)
 	mig.Dir = b.root
@@ -243,6 +244,12 @@ func (b *lockedBuffer) String() string {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	return b.buf.String()
+}
+
+// DatabaseURL returns the connection string of this story's own temporary database. Use it ONLY for scenarios whose
+// real product entry point is a database import (never to shortcut a step a person does on screen).
+func (a *RunningApp) DatabaseURL() string {
+	return a.dsn
 }
 
 // Fatalf fails the story with a message about the app (a prior step the app refused, for instance).

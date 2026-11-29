@@ -7,7 +7,7 @@ require (
 	webtyp.com/env v0.1.5
 	webtyp.com/postgres v0.4.48
 	webtyp.com/sitec v0.2.112
-	webtyp.com/widget v0.6.53
+	webtyp.com/widget v0.6.54
 )
 
 require (
@@ -23,29 +23,34 @@ require (
 	webtyp.com/await v0.1.2 // indirect
 	webtyp.com/base64 v0.0.6 // indirect
 	webtyp.com/calendar v0.1.0 // indirect
-	webtyp.com/color v0.1.2 // indirect
+	webtyp.com/color v0.1.6 // indirect
 	webtyp.com/context v0.0.23 // indirect
-	webtyp.com/css v0.4.30 // indirect
+	webtyp.com/country v0.0.2 // indirect
+	webtyp.com/crud v0.0.20 // indirect
+	webtyp.com/css v0.4.31 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
 	webtyp.com/ddl v0.0.59 // indirect
 	webtyp.com/deploy v0.2.120 // indirect
 	webtyp.com/device v0.1.0 // indirect
 	webtyp.com/dom v0.13.34 // indirect
 	webtyp.com/escape v0.1.0 // indirect
-	webtyp.com/fetch v0.1.30 // indirect
+	webtyp.com/fetch v0.1.33 // indirect
 	webtyp.com/filepath v0.1.3 // indirect
 	webtyp.com/files v0.0.4 // indirect
+	webtyp.com/filetype v0.1.1 // indirect
 	webtyp.com/fmt v1.0.4 // indirect
 	webtyp.com/font v0.0.5 // indirect
 	webtyp.com/goesm v0.1.3 // indirect
 	webtyp.com/html v0.0.34 // indirect
 	webtyp.com/image v0.1.16 // indirect
+	webtyp.com/input v0.2.7 // indirect
 	webtyp.com/js v0.1.8 // indirect
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/keyring v0.2.10 // indirect
 	webtyp.com/lang v0.1.22 // indirect
+	webtyp.com/mcp v0.3.36 // indirect
 	webtyp.com/minify/v2 v2.25.1 // indirect
-	webtyp.com/model v0.2.26 // indirect
+	webtyp.com/model v0.2.27 // indirect
 	webtyp.com/modfind v0.0.11 // indirect
 	webtyp.com/pwa v0.2.24 // indirect
 	webtyp.com/router v0.5.10 // indirect
