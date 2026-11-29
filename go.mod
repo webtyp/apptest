@@ -6,7 +6,7 @@ require (
 	webtyp.com/devbrowser v0.6.26
 	webtyp.com/env v0.1.5
 	webtyp.com/postgres v0.4.48
-	webtyp.com/sitec v0.2.108
+	webtyp.com/sitec v0.2.109
 	webtyp.com/widget v0.6.53
 )
 
