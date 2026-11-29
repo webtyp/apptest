@@ -6,7 +6,7 @@ require (
 	webtyp.com/devbrowser v0.6.26
 	webtyp.com/env v0.1.5
 	webtyp.com/postgres v0.4.48
-	webtyp.com/sitec v0.2.109
+	webtyp.com/sitec v0.2.112
 	webtyp.com/widget v0.6.53
 )
 
@@ -28,6 +28,7 @@ require (
 	webtyp.com/css v0.4.30 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
 	webtyp.com/ddl v0.0.59 // indirect
+	webtyp.com/deploy v0.2.120 // indirect
 	webtyp.com/device v0.1.0 // indirect
 	webtyp.com/dom v0.13.34 // indirect
 	webtyp.com/escape v0.1.0 // indirect
@@ -41,7 +42,7 @@ require (
 	webtyp.com/image v0.1.16 // indirect
 	webtyp.com/js v0.1.8 // indirect
 	webtyp.com/json v0.5.40 // indirect
-	webtyp.com/keyring v0.2.9 // indirect
+	webtyp.com/keyring v0.2.10 // indirect
 	webtyp.com/lang v0.1.22 // indirect
 	webtyp.com/minify/v2 v2.25.1 // indirect
 	webtyp.com/model v0.2.26 // indirect
