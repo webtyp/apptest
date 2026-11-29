@@ -1,12 +1,12 @@
 module webtyp.com/apptest
 
-go 1.26.8
+go 1.27.4
 
 require (
 	webtyp.com/devbrowser v0.6.26
 	webtyp.com/env v0.1.5
 	webtyp.com/postgres v0.4.48
-	webtyp.com/sitec v0.2.107
+	webtyp.com/sitec v0.2.108
 	webtyp.com/widget v0.6.53
 )
 
@@ -14,9 +14,11 @@ require (
 	github.com/HugoSmits86/nativewebp v1.2.1 // indirect
 	github.com/disintegration/imaging v1.6.2 // indirect
 	github.com/lib/pq v1.12.3 // indirect
-	github.com/tdewolff/minify/v2 v2.24.8 // indirect
-	github.com/tdewolff/parse/v2 v2.8.5 // indirect
+	github.com/tdewolff/parse/v2 v2.25.0 // indirect
 	golang.org/x/image v0.45.0 // indirect
+	golang.org/x/mod v0.41.0 // indirect
+	golang.org/x/sync v0.23.0 // indirect
+	golang.org/x/tools v0.51.0 // indirect
 	webtyp.com/artifacts v0.1.1 // indirect
 	webtyp.com/await v0.1.2 // indirect
 	webtyp.com/base64 v0.0.6 // indirect
@@ -34,12 +36,14 @@ require (
 	webtyp.com/files v0.0.4 // indirect
 	webtyp.com/fmt v1.0.4 // indirect
 	webtyp.com/font v0.0.5 // indirect
+	webtyp.com/goesm v0.1.0 // indirect
 	webtyp.com/html v0.0.34 // indirect
 	webtyp.com/image v0.1.16 // indirect
 	webtyp.com/js v0.1.8 // indirect
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/keyring v0.2.9 // indirect
 	webtyp.com/lang v0.1.22 // indirect
+	webtyp.com/minify/v2 v2.25.1 // indirect
 	webtyp.com/model v0.2.26 // indirect
 	webtyp.com/modfind v0.0.11 // indirect
 	webtyp.com/pwa v0.2.24 // indirect
