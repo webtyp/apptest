@@ -112,6 +112,23 @@ func (s *Session) StatusOf(path string) int {
 	return status
 }
 
+// ExpectStatus waits until a GET of path with this session's cookies answers want, as when a change another session
+// saved (a person deactivated, a role taken away) reaches the server a moment later; fails after the step timeout.
+//
+// Example: person.ExpectStatus("/api/user/me", http.StatusForbidden)
+func (s *Session) ExpectStatus(path string, want int) {
+	s.app.t.Helper()
+	deadline := time.Now().Add(stepTimeout)
+	got := s.StatusOf(path)
+	for got != want && time.Now().Before(deadline) {
+		time.Sleep(100 * time.Millisecond)
+		got = s.StatusOf(path)
+	}
+	if got != want {
+		s.fail("status of "+path, "answered "+strconv.Itoa(got)+", want "+strconv.Itoa(want))
+	}
+}
+
 // PostStatus sends a JSON POST to path with this session's cookies and returns the HTTP status: how a story verifies
 // the server refuses an unauthorized write, not only that the screen hides the button.
 func (s *Session) PostStatus(path, jsonBody string) int {
@@ -142,6 +159,23 @@ func (s *Session) Check(field string) *Session {
 			`el.dispatchEvent(new Event("change",{bubbles:true}));el.blur();return el.checked})()`, &ok))
 	if !ok {
 		s.fail("check "+field, "the checkbox did not stay ticked")
+	}
+	return s
+}
+
+// Uncheck unticks the checkbox named after its model field, if it is ticked, and leaves it: the change commits as
+// when a person unticks it.
+//
+// Example: s.Uncheck("is_active")
+func (s *Session) Uncheck(field string) *Session {
+	s.app.t.Helper()
+	sel := s.scope + `input[type="checkbox"][name="` + field + `"]`
+	var checked bool
+	s.do("uncheck "+field, chromedp.WaitReady(sel, chromedp.ByQuery),
+		chromedp.Evaluate(`(function(){var el=document.querySelector(`+jsString(sel)+`);if(!el)return true;if(el.checked){el.click()}`+
+			`el.dispatchEvent(new Event("change",{bubbles:true}));el.blur();return el.checked})()`, &checked))
+	if checked {
+		s.fail("uncheck "+field, "the checkbox stayed ticked")
 	}
 	return s
 }
