@@ -28,6 +28,7 @@ const (
 	envDatabase       = "DATABASE_URL"
 	envSkipTruststore = "WEBTYP_LOCALCERT_SKIP_TRUSTSTORE" // httpd.EnvSkipTruststore: never prompt for sudo in a test
 	envDevAutologin   = "DEV_AUTOLOGIN"                    // auth.EnvDevAutologin: emptied, a story signs in like a person
+	envDevNetwork     = "WEBTYP_DEV_NETWORK"               // httpd.EnvDevNetwork: "1", NewSessionOnAnotherDevice enters by the network IP
 	argPort           = "-server_port="
 	argPublicDir      = "-server_public_dir="
 	serverEntry       = "./web/server"
@@ -135,7 +136,7 @@ func (b *builtApp) start(t *testing.T) *RunningApp {
 	app.base, app.port = "https://"+loopbackHost+":"+port, port
 	app.server = exec.Command(b.server, argPort+port, argPublicDir+b.publicDir)
 	app.server.Dir = b.root
-	app.server.Env = append(os.Environ(), envDatabase+"="+testDSN, envSkipTruststore+"=1", envDevAutologin+"=")
+	app.server.Env = append(os.Environ(), envDatabase+"="+testDSN, envSkipTruststore+"=1", envDevAutologin+"=", envDevNetwork+"=1")
 	app.server.Stdout, app.server.Stderr = app.logs, app.logs
 	if err := app.server.Start(); err != nil {
 		app.stop()
