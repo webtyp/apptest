@@ -8,7 +8,7 @@ require (
 	webtyp.com/model v0.2.28
 	webtyp.com/postgres v0.4.48
 	webtyp.com/sitec v0.2.117
-	webtyp.com/widget v0.6.57
+	webtyp.com/widget v0.6.58
 )
 
 require (
