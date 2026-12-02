@@ -5,8 +5,9 @@ go 1.27.4
 require (
 	webtyp.com/devbrowser v0.6.32
 	webtyp.com/env v0.1.5
+	webtyp.com/model v0.2.27
 	webtyp.com/postgres v0.4.48
-	webtyp.com/sitec v0.2.112
+	webtyp.com/sitec v0.2.117
 	webtyp.com/widget v0.6.54
 )
 
@@ -52,7 +53,6 @@ require (
 	webtyp.com/lang v0.1.22 // indirect
 	webtyp.com/mcp v0.3.37 // indirect
 	webtyp.com/minify/v2 v2.25.1 // indirect
-	webtyp.com/model v0.2.27 // indirect
 	webtyp.com/modfind v0.0.11 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/pwa v0.2.24 // indirect
