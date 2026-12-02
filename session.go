@@ -44,7 +44,10 @@ func (a *RunningApp) NewSessionOnAnotherDevice() *Session {
 
 func (a *RunningApp) newSession(base string) *Session {
 	a.t.Helper()
-	ctx, _ := chromedp.NewContext(a.browser, chromedp.WithNewBrowserContext())
+	ctx, cancel := chromedp.NewContext(a.browser, chromedp.WithNewBrowserContext())
+	a.sessMu.Lock()
+	a.stopSessions = append(a.stopSessions, cancel)
+	a.sessMu.Unlock()
 	s := &Session{app: a, ctx: ctx, base: base}
 	chromedp.ListenTarget(ctx, func(ev any) {
 		switch e := ev.(type) {

@@ -12,7 +12,11 @@
 //	}
 package apptest
 
-import "testing"
+import (
+	"testing"
+
+	"webtyp.com/devbrowser"
+)
 
 // Story is one user story. ID is H-<DOMAIN>-<NN> (numbered per domain, never renumbered); Says is the story in one
 // sentence, as the team reads it; Run plays it against the running app with the prior data G the app hands over.
@@ -42,14 +46,19 @@ func (s Stories[G]) UsingGiven(given G) []ReadyStory {
 }
 
 // Run compiles the app rooted at appRoot once (site, server, migration) and plays every story as the subtest
-// TestX/<ID>, each one against its own empty database, migrated, with its own server. Everything is removed at the end.
+// TestX/<ID> in parallel up to devbrowser.HeadlessSlots(), each against its own empty database, migrated,
+// with its own server and an isolated BrowserContext on the shared headless Chrome.
 func Run(t *testing.T, appRoot string, groups ...[]ReadyStory) {
 	t.Helper()
 	build := buildApp(t, appRoot)
+	sem := make(chan struct{}, devbrowser.HeadlessSlots())
 	for _, g := range groups {
 		for _, st := range g {
 			st := st
 			t.Run(st.id, func(t *testing.T) {
+				t.Parallel()
+				sem <- struct{}{}
+				defer func() { <-sem }()
 				t.Log(st.says)
 				app := build.start(t)
 				defer app.stop()

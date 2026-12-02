@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"webtyp.com/devbrowser/chromedp"
+	"webtyp.com/devbrowser"
 	"webtyp.com/env"
 	"webtyp.com/postgres"
 	"webtyp.com/sitec"
@@ -111,9 +111,10 @@ type RunningApp struct {
 	logs   *lockedBuffer
 	drop   func() error
 
-	browser       context.Context // first tab: owns the Chrome process
-	stopBrowser   context.CancelFunc
-	stopAllocator context.CancelFunc
+	lease        *devbrowser.HeadlessLease
+	browser      context.Context // shared headless Chrome allocator context
+	sessMu       sync.Mutex
+	stopSessions []context.CancelFunc
 }
 
 func (b *builtApp) start(t *testing.T) *RunningApp {
@@ -147,26 +148,29 @@ func (b *builtApp) start(t *testing.T) *RunningApp {
 		t.Fatalf("apptest: server not healthy after %s\n%s", startTimeout, app.logs.String())
 	}
 
-	opts := append(chromedp.DefaultExecAllocatorOptions[:], chromedp.IgnoreCertErrors, chromedp.Headless, chromedp.NoSandbox)
-	alloc, stopAlloc := chromedp.NewExecAllocator(context.Background(), opts...)
-	first, stopFirst := chromedp.NewContext(alloc)
-	if err := chromedp.Run(first); err != nil {
-		stopFirst()
-		stopAlloc()
+	lease, err := devbrowser.AcquireHeadless(context.Background())
+	if err != nil {
 		app.stop()
 		t.Fatalf("apptest: Chrome: %v", err)
 	}
-	app.browser, app.stopBrowser, app.stopAllocator = first, stopFirst, stopAlloc
+	app.lease = lease
+	app.browser = lease.Context()
 	return app
 }
 
-// stop closes the browser, stops the server and drops the database. On a failed story it prints the server log.
+// stop closes every session context, releases the shared Chrome lease, stops the server and drops the database.
+// On a failed story it prints the server log.
 func (a *RunningApp) stop() {
-	if a.stopBrowser != nil {
-		a.stopBrowser()
+	a.sessMu.Lock()
+	stops := a.stopSessions
+	a.stopSessions = nil
+	a.sessMu.Unlock()
+	for _, cancel := range stops {
+		cancel()
 	}
-	if a.stopAllocator != nil {
-		a.stopAllocator()
+	if a.lease != nil {
+		a.lease.Close()
+		a.lease = nil
 	}
 	if a.server != nil && a.server.Process != nil {
 		_ = a.server.Process.Kill()
