@@ -2,3 +2,19 @@
 <img src="docs/img/badges.svg">
 
 User stories end to end: the app's real server, a fresh test database and a real browser, without mocks
+
+## AI stories, level 1 (no model)
+
+An AI agent's step is a tool call: the story opens the screen and calls the tool the screen registered in the
+browser's WebMCP, as a browser agent does, naming records as a person says them.
+
+```go
+s.OpenScreen("service_catalog.specialties").
+	CallAgentTool(servicecatalog.SpecialtyModel, model.Update, `{"which":"Pediatría","tone":"verde"}`).
+	ExpectReply("Pediatría")
+s.CallAgentTool(servicecatalog.SpecialtyModel, model.Delete, `{"which":"pe"}`).ExpectRefused("Pediatría") // several match: nothing changes
+s.ExpectAgentToolAsksFirst(servicecatalog.SpecialtyModel, model.Delete) // the person confirms first
+s.OpenScreen("service_catalog.services").ExpectNoAgentTools()          // the app did not open this entity
+```
+
+Level 2 runs the real model in the browser: `AskAssistant(text)` with `RunAssistantLevel2` (`WEBTYP_AI_LEVEL2=1`, 9 of 10).
