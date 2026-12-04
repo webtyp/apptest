@@ -204,14 +204,15 @@ func (s *Session) ChooseOption(field string, n int) *Session {
 }
 
 // FillField types text into the form field named after its model field (form renders name=<field>) and leaves the
-// field, as a person moving on to the next one does: that is the commit forms save on. A time or date field gets its
-// value the way the browser's picker leaves it (HH:MM, YYYY-MM-DD): typing into one depends on the browser's locale.
+// field, as a person moving on to the next one does: that is the commit forms save on. A time, date or color field gets
+// its value the way the browser's picker leaves it (HH:MM, YYYY-MM-DD, #RRGGBB): typing into one depends on the
+// browser's locale, and a color picker takes no typing at all.
 func (s *Session) FillField(field, text string) *Session {
 	s.app.t.Helper()
 	sel := s.scope + `[name="` + field + `"]`
 	var picker bool
 	s.do("fill "+field, chromedp.WaitVisible(sel, chromedp.ByQuery),
-		chromedp.Evaluate(`(function(){var el=document.querySelector(`+jsString(sel)+`);return !!el && /^(time|date|datetime-local|month|week)$/.test(el.type)})()`, &picker))
+		chromedp.Evaluate(`(function(){var el=document.querySelector(`+jsString(sel)+`);return !!el && /^(time|date|datetime-local|month|week|color)$/.test(el.type)})()`, &picker))
 	if picker {
 		s.do("fill "+field, chromedp.Evaluate(`(function(){var el=document.querySelector(`+jsString(sel)+`);el.focus();el.value=`+jsString(text)+`;`+
 			`el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));el.blur()})()`, nil))

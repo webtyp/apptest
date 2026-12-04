@@ -86,14 +86,20 @@ func (r *AssistantReply) Decline() *AssistantReply {
 	return r
 }
 
-// ExpectAgentCalled verifies that the assistant invoked the WebMCP tool for def and action.
+// ExpectAgentCalled verifies that the assistant invoked the WebMCP tool for def and action
+// by inspecting the [data-tool-call] markers recorded inside the assistant panel.
 func (r *AssistantReply) ExpectAgentCalled(def model.Definition, action model.Action) *AssistantReply {
 	r.s.app.t.Helper()
-	wantSuffix := "." + def.Name + "." + strings.ToLower(action.String())
+	wantSuffix := toolCallSuffix(def, action)
 	var called string
 	r.s.do("read agent tool calls", chromedp.Evaluate(`(function(){
-		var log = window.__webmcpCalls || [];
-		return log.join("\n");
+		var nodes = document.querySelectorAll(`+jsString(selAssistantPanel+" [data-tool-call]")+`);
+		var out = [];
+		for (var i = 0; i < nodes.length; i++) {
+			var name = nodes[i].getAttribute("data-tool-call");
+			if (name) out.push(name);
+		}
+		return out.join("\n");
 	})()`, &called))
 	for _, line := range strings.Split(called, "\n") {
 		if strings.HasSuffix(strings.TrimSpace(line), wantSuffix) {
@@ -102,6 +108,10 @@ func (r *AssistantReply) ExpectAgentCalled(def model.Definition, action model.Ac
 	}
 	r.s.app.t.Fatalf("apptest: expected agent to call tool ending in %q; recorded calls:\n%s", wantSuffix, called)
 	return r
+}
+
+func toolCallSuffix(def model.Definition, action model.Action) string {
+	return "." + def.Name + "." + action.Verb()
 }
 
 func (r *AssistantReply) waitIdle() {
