@@ -122,5 +122,5 @@ webtyp.com/unixid v0.3.1 h1:qQBK0nWeTme94GPQl4Ixlo5dlmWI7ZByG0Xwsjqtyas=
 webtyp.com/unixid v0.3.1/go.mod h1:JHhFQ/vT5KoLq0CKwAMGadZyxTzuAyjgtGnXzRP28ac=
 webtyp.com/webauthn v0.1.16 h1:JgR4KiUgwnb0wmCTHjayiyWQEhV1BTAzEqeFwnmALZg=
 webtyp.com/webauthn v0.1.16/go.mod h1:U3ea6ePslpyNWtMyweq+NAslSaU+J9v1HYO3tGZwdvQ=
-webtyp.com/widget v0.6.58 h1:uUQNI9Upbe+qsfO8cIJ8Zw+uBucy3JS9LHeRCb4px4U=
-webtyp.com/widget v0.6.58/go.mod h1:o229oFp5yEMG5xpONDlnkM5ibvfIezFJhT/8YcJu1o0=
+webtyp.com/widget v0.6.59 h1:Q39dj29IAoA/1CWKxy5iSHgWgBbM3Gri+Rovylg+/1Y=
+webtyp.com/widget v0.6.59/go.mod h1:wmN0SwRv7fnft2YvECRTFySNsOCCWPslBmRaLcTSMZg=
