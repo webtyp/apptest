@@ -62,7 +62,7 @@ require (
 	webtyp.com/securityevent v0.0.2 // indirect
 	webtyp.com/storage v0.2.8 // indirect
 	webtyp.com/svg v0.3.43 // indirect
-	webtyp.com/time v0.6.7 // indirect
+	webtyp.com/time v0.6.8 // indirect
 	webtyp.com/tinygo v1.0.2 // indirect
 	webtyp.com/unixid v0.3.1 // indirect
 	webtyp.com/webauthn v0.1.16 // indirect
