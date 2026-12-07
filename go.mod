@@ -57,7 +57,7 @@ require (
 	webtyp.com/modfind v0.0.11 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/pwa v0.2.24 // indirect
-	webtyp.com/router v0.5.15 // indirect
+	webtyp.com/router v0.5.16 // indirect
 	webtyp.com/screenshot v0.0.2 // indirect
 	webtyp.com/securityevent v0.0.2 // indirect
 	webtyp.com/storage v0.2.9 // indirect
