@@ -31,7 +31,7 @@ require (
 	webtyp.com/crud v0.0.23 // indirect
 	webtyp.com/css v0.4.38 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
-	webtyp.com/ddl v0.0.59 // indirect
+	webtyp.com/ddl v0.0.62 // indirect
 	webtyp.com/definitioncheck v0.0.3 // indirect
 	webtyp.com/deploy v0.2.120 // indirect
 	webtyp.com/device v0.1.3 // indirect
