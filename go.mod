@@ -7,7 +7,7 @@ require (
 	webtyp.com/env v0.1.5
 	webtyp.com/model v0.2.30
 	webtyp.com/postgres v0.4.48
-	webtyp.com/sitec v0.2.120
+	webtyp.com/sitec v0.2.122
 	webtyp.com/widget v0.6.59
 )
 
