@@ -1,5 +1,3 @@
-//go:build !wasm
-
 // Package apptest runs user stories end to end: the app's own server binary over a fresh database of its real engine,
 // its real site (wasm included) and a real headless Chrome. No mocks, no SQL by hand.
 //
