@@ -310,22 +310,21 @@ func (e *Element) Nth(i int) *Element {
 	return &n
 }
 
+// jsAll is the JavaScript array of every element that matches e (respects parent, WithAttr and WithText; not Nth).
+func (e *Element) jsAll() string {
+	filter := ""
+	if e.text != "" {
+		filter = `.filter(function(x){return x.innerText.indexOf(` + jsString(e.text) + `)>=0})`
+	}
+	if e.parent != nil {
+		return `(function(){var p=` + e.parent.js() + `;if(!p)return [];return Array.from(p.querySelectorAll(` + jsString(e.sel) + `))` + filter + `})()`
+	}
+	return `Array.from(document.querySelectorAll(` + jsString(e.sel) + `))` + filter
+}
+
 // js is the JavaScript expression of the element the actions act on (undefined when there is no such match).
 func (e *Element) js() string {
-	root := "document"
-	if e.parent != nil {
-		root = e.parent.js()
-		all := `(function(){var p=` + root + `;if(!p)return undefined;var a=Array.from(p.querySelectorAll(` + jsString(e.sel) + `))`
-		if e.text != "" {
-			all += `.filter(function(x){return x.innerText.indexOf(` + jsString(e.text) + `)>=0})`
-		}
-		return all + `;return a[` + itoa(e.idx) + `]})()`
-	}
-	all := `Array.from(document.querySelectorAll(` + jsString(e.sel) + `))`
-	if e.text != "" {
-		all += `.filter(function(x){return x.innerText.indexOf(` + jsString(e.text) + `)>=0})`
-	}
-	return all + `[` + itoa(e.idx) + `]`
+	return e.jsAll() + `[` + itoa(e.idx) + `]`
 }
 
 // ExpectVisible waits until the matched element is on screen (respects WithText, Nth, WithAttr, Child).
@@ -343,13 +342,13 @@ func (e *Element) ExpectGone() {
 // ExpectCount waits until exactly n such elements are on the page.
 func (e *Element) ExpectCount(n int) {
 	e.s.app.t.Helper()
-	e.s.waitFor("expect "+itoa(n)+" × "+e.what, `document.querySelectorAll(`+jsString(e.sel)+`).length === `+itoa(n))
+	e.s.waitFor("expect "+itoa(n)+" × "+e.what, e.jsAll()+`.length === `+itoa(n))
 }
 
 // ExpectAtLeast waits until n or more such elements are on the page.
 func (e *Element) ExpectAtLeast(n int) {
 	e.s.app.t.Helper()
-	e.s.waitFor("expect at least "+itoa(n)+" × "+e.what, `document.querySelectorAll(`+jsString(e.sel)+`).length >= `+itoa(n))
+	e.s.waitFor("expect at least "+itoa(n)+" × "+e.what, e.jsAll()+`.length >= `+itoa(n))
 }
 
 // ExpectSomeText waits until the first such element shows non-empty text (a message the app wrote).
@@ -368,8 +367,7 @@ func (e *Element) ExpectValue(want string) {
 // control finished reacting, so the next step does not race its redraw.
 func (e *Element) ExpectState(st widget.State) {
 	e.s.app.t.Helper()
-	sel := e.sel + `[` + st.Key() + `="` + st.Value() + `"]`
-	e.s.waitFor("expect "+e.what+" "+st.Key(), `document.querySelector(`+jsString(sel)+`) !== null`)
+	e.s.waitFor("expect "+e.what+" "+st.Key(), `(function(){var el=`+e.js()+`;return !!el && el.getAttribute(`+jsString(st.Key())+`) === `+jsString(st.Value())+`})()`)
 }
 
 // Count is how many such elements the page has right now.
@@ -378,7 +376,7 @@ func (e *Element) Count() int {
 	var n int
 	ctx, cancel := context.WithTimeout(e.s.ctx, stepTimeout)
 	defer cancel()
-	if err := chromedp.Run(ctx, chromedp.Evaluate(`document.querySelectorAll(`+jsString(e.sel)+`).length`, &n)); err != nil {
+	if err := chromedp.Run(ctx, chromedp.Evaluate(e.jsAll()+`.length`, &n)); err != nil {
 		e.s.fail("count "+e.what, err.Error())
 	}
 	return n
