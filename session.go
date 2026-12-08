@@ -221,6 +221,21 @@ func (s *Session) FillField(field, text string) *Session {
 	return s
 }
 
+// ChooseFile picks a file for the file field named after its model field, as a person does in the browser's file
+// dialog: the browser gets a real file called name with content, and the form reacts as to any chosen file.
+//
+// Example: doc.ChooseFile(clinicalencounter.Attachment_.File, "informe.pdf", report)
+func (s *Session) ChooseFile(field, name string, content []byte) *Session {
+	s.app.t.Helper()
+	path := filepath.Join(s.app.t.TempDir(), name)
+	if err := os.WriteFile(path, content, 0o600); err != nil {
+		s.app.t.Fatalf("apptest: choose file %s: %v", name, err)
+	}
+	sel := s.scope + `input[type="file"][name="` + field + `"]`
+	s.do("choose file "+field, chromedp.SetUploadFiles(sel, []string{path}, chromedp.ByQuery))
+	return s
+}
+
 // Submit presses the submit button of the form on screen.
 func (s *Session) Submit() *Session {
 	s.app.t.Helper()
