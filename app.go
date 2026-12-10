@@ -105,8 +105,10 @@ type RunningApp struct {
 	dsn     string // the story's own temporary database URL
 	failDir string
 
-	server *exec.Cmd
+	build  *builtApp
+	server *exec.Cmd // nil while stopped (StopServer)
 	logs   *lockedBuffer
+	cuts   []*netCut // one per session: closed at stop
 	drop   func() error
 
 	lease        *devbrowser.HeadlessLease
@@ -121,7 +123,7 @@ func (b *builtApp) start(t *testing.T) *RunningApp {
 	if err != nil {
 		t.Fatalf("apptest: empty database: %v", err)
 	}
-	app := &RunningApp{t: t, dsn: testDSN, drop: drop, failDir: b.failDir, logs: &lockedBuffer{}}
+	app := &RunningApp{t: t, dsn: testDSN, drop: drop, failDir: b.failDir, logs: &lockedBuffer{}, build: b}
 
 	mig := exec.Command(b.migrate)
 	mig.Dir = b.root
@@ -133,18 +135,7 @@ func (b *builtApp) start(t *testing.T) *RunningApp {
 
 	port := freePort(t)
 	app.base, app.port = "https://"+loopbackHost+":"+port, port
-	app.server = exec.Command(b.server, argPort+port, argPublicDir+b.publicDir)
-	app.server.Dir = b.root
-	app.server.Env = append(os.Environ(), envDatabase+"="+testDSN, envSkipTruststore+"=1", envDevAutologin+"=", envDevNetwork+"=1")
-	app.server.Stdout, app.server.Stderr = app.logs, app.logs
-	if err := app.server.Start(); err != nil {
-		app.stop()
-		t.Fatalf("apptest: server start: %v", err)
-	}
-	if !app.waitHealthy() {
-		app.stop()
-		t.Fatalf("apptest: server not healthy after %s\n%s", startTimeout, app.logs.String())
-	}
+	app.launch()
 
 	lease, err := devbrowser.AcquireHeadless(context.Background())
 	if err != nil {
@@ -160,8 +151,8 @@ func (b *builtApp) start(t *testing.T) *RunningApp {
 // On a failed story it prints the server log.
 func (a *RunningApp) stop() {
 	a.sessMu.Lock()
-	stops := a.stopSessions
-	a.stopSessions = nil
+	stops, cuts := a.stopSessions, a.cuts
+	a.stopSessions, a.cuts = nil, nil
 	a.sessMu.Unlock()
 	for _, cancel := range stops {
 		cancel()
@@ -170,10 +161,10 @@ func (a *RunningApp) stop() {
 		a.lease.Close()
 		a.lease = nil
 	}
-	if a.server != nil && a.server.Process != nil {
-		_ = a.server.Process.Kill()
-		_ = a.server.Wait()
+	for _, c := range cuts {
+		c.cut()
 	}
+	a.halt()
 	if a.t.Failed() {
 		a.t.Logf("server log:\n%s", a.logs.String())
 	}
@@ -182,6 +173,33 @@ func (a *RunningApp) stop() {
 			a.t.Errorf("apptest: drop database: %v", err)
 		}
 	}
+}
+
+// launch starts the server binary on the app's port and database and waits until it is healthy.
+func (a *RunningApp) launch() {
+	a.t.Helper()
+	b := a.build
+	a.server = exec.Command(b.server, argPort+a.port, argPublicDir+b.publicDir)
+	a.server.Dir = b.root
+	a.server.Env = append(os.Environ(), envDatabase+"="+a.dsn, envSkipTruststore+"=1", envDevAutologin+"=", envDevNetwork+"=1")
+	a.server.Stdout, a.server.Stderr = a.logs, a.logs
+	if err := a.server.Start(); err != nil {
+		a.stop()
+		a.t.Fatalf("apptest: server start: %v", err)
+	}
+	if !a.waitHealthy() {
+		a.stop()
+		a.t.Fatalf("apptest: server not healthy after %s\n%s", startTimeout, a.logs.String())
+	}
+}
+
+// halt kills the server process, if running.
+func (a *RunningApp) halt() {
+	if a.server != nil && a.server.Process != nil {
+		_ = a.server.Process.Kill()
+		_ = a.server.Wait()
+	}
+	a.server = nil
 }
 
 func (a *RunningApp) waitHealthy() bool {

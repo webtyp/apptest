@@ -18,3 +18,14 @@ s.OpenScreen("service_catalog.services").ExpectNoAgentTools()          // the ap
 ```
 
 Level 2 runs the real model in the browser: `AskAssistant(text)` with `RunAssistantLevel2` (`WEBTYP_AI_LEVEL2=1`, 9 of 10).
+
+## Network and server steps
+
+Each session reaches the app through its own relay, so cutting one person's network leaves the others connected.
+
+```go
+doctor := app.NewSession().OpenScreen("clinical_encounter")
+doctor.LoseNetwork().FillField("reason", "dolor abdominal")   // this machine only
+app.RestartServer()                                            // an update, for everyone
+doctor.RegainNetwork().ExpectPageText("Todo sincronizado")
+```

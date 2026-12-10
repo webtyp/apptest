@@ -18,7 +18,8 @@ import (
 type Session struct {
 	app    *RunningApp
 	ctx    context.Context
-	base   string // the app as this session's machine reaches it
+	base   string // the app as this session's machine reaches it: through its own relay (net)
+	net    *netCut
 	scope  string // CSS prefix of the screen on show after OpenScreen: the chassis keeps every screen mounted
 	errors []string
 }
@@ -26,7 +27,7 @@ type Session struct {
 // NewSession opens a fresh browser context on this machine (loopback): nobody signed in.
 func (a *RunningApp) NewSession() *Session {
 	a.t.Helper()
-	return a.newSession(a.base)
+	return a.newSession(loopbackHost)
 }
 
 // NewSessionOnAnotherDevice opens a fresh browser context that reaches the app through this machine's network address,
@@ -37,16 +38,25 @@ func (a *RunningApp) NewSessionOnAnotherDevice() *Session {
 	if ip == "" {
 		a.t.Skip("apptest: this machine has no network address to act as a second device")
 	}
-	return a.newSession("https://" + ip + ":" + a.port)
+	return a.newSession(ip)
 }
 
-func (a *RunningApp) newSession(base string) *Session {
+// newSession opens a browser context whose machine reaches the app at host, through a relay the story can cut.
+func (a *RunningApp) newSession(host string) *Session {
 	a.t.Helper()
+	cut, err := newNetCut(host, a.port)
+	if err != nil {
+		a.t.Fatalf("apptest: network relay: %v", err)
+	}
+	a.sessMu.Lock()
+	a.cuts = append(a.cuts, cut)
+	a.sessMu.Unlock()
+	base := "https://" + host + ":" + cut.port()
 	ctx, cancel := chromedp.NewContext(a.browser, chromedp.WithNewBrowserContext())
 	a.sessMu.Lock()
 	a.stopSessions = append(a.stopSessions, cancel)
 	a.sessMu.Unlock()
-	s := &Session{app: a, ctx: ctx, base: base}
+	s := &Session{app: a, ctx: ctx, base: base, net: cut}
 	chromedp.ListenTarget(ctx, func(ev any) {
 		switch e := ev.(type) {
 		case *runtime.EventExceptionThrown:
@@ -221,18 +231,28 @@ func (s *Session) FillField(field, text string) *Session {
 	return s
 }
 
-// ChooseFile picks a file for the file field named after its model field, as a person does in the browser's file
-// dialog: the browser gets a real file called name with content, and the form reacts as to any chosen file.
+// File is one file a person chooses: its name and its bytes.
+type File struct {
+	Name    string
+	Content []byte
+}
+
+// ChooseFiles picks files for the file field named after its model field, all at once, as a person does in the
+// browser's file dialog: the browser gets a real file per File, and the form reacts as to any files chosen together.
 //
-// Example: doc.ChooseFile(clinicalencounter.Attachment_.File, "informe.pdf", report)
-func (s *Session) ChooseFile(field, name string, content []byte) *Session {
+// Example: doc.ChooseFiles(clinicalencounter.Attachment_.File, apptest.File{Name: "informe.pdf", Content: report})
+func (s *Session) ChooseFiles(field string, files ...File) *Session {
 	s.app.t.Helper()
-	path := filepath.Join(s.app.t.TempDir(), name)
-	if err := os.WriteFile(path, content, 0o600); err != nil {
-		s.app.t.Fatalf("apptest: choose file %s: %v", name, err)
+	dir := s.app.t.TempDir()
+	paths := make([]string, len(files))
+	for i, f := range files {
+		paths[i] = filepath.Join(dir, f.Name)
+		if err := os.WriteFile(paths[i], f.Content, 0o600); err != nil {
+			s.app.t.Fatalf("apptest: choose file %s: %v", f.Name, err)
+		}
 	}
 	sel := s.scope + `input[type="file"][name="` + field + `"]`
-	s.do("choose file "+field, chromedp.SetUploadFiles(sel, []string{path}, chromedp.ByQuery))
+	s.do("choose files "+field, chromedp.SetUploadFiles(sel, paths, chromedp.ByQuery))
 	return s
 }
 

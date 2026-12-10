@@ -1,0 +1,12 @@
+# Tests
+
+| Test | Rule |
+|---|---|
+| [TestElement_CountKeepsOnlyTheMatchesOfItsFilters](../session_test.go) | Element.WithText and Child filter matched elements |
+| [TestEvalLevel2Threshold](../assistant_test.go) | Level 2 assistant requires 9 of 10 runs |
+| [TestNetCut_CutDropsOpenConnectionsAndRefusesNewOnes](../netcut_test.go) | cutting drops open connections and refuses new ones |
+| [TestNetCut_RestoreOpensTheSameAddressAgain](../netcut_test.go) | restoring reopens the same address and carries traffic |
+| [TestNetCut_ServerDownClosesTheConnection](../netcut_test.go) | with the server down the relay accepts and then closes |
+| [TestReadToolResult_TellsAReplyFromARefusal](../agent_tools_test.go) | ReadToolResult distinguishes a reply from a refusal |
+| [TestToolCallSuffixUsesVerb](../assistant_test.go) | Tool call suffix uses the action verb |
+| [TestToolFor_PicksTheOneToolOfTheEntityAndAction](../agent_tools_test.go) | ToolFor selects the entity and action WebMCP tool |
