@@ -47,7 +47,7 @@ require (
 	webtyp.com/input v0.2.16 // indirect
 	webtyp.com/js v0.1.12 // indirect
 	webtyp.com/json v0.5.40 // indirect
-	webtyp.com/keyring v0.2.10 // indirect
+	webtyp.com/keyring v0.2.11 // indirect
 	webtyp.com/lang v0.1.25 // indirect
 	webtyp.com/mcp v0.3.45 // indirect
 	webtyp.com/minify/v2 v2.25.1 // indirect
