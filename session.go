@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"webtyp.com/devbrowser/cdproto/runtime"
+	"webtyp.com/devbrowser/cdproto/webauthn"
 	"webtyp.com/devbrowser/chromedp"
 	"webtyp.com/widget"
 )
@@ -16,18 +17,19 @@ import (
 // Session is one person at the app: a browser context of its own (its own cookies), so two sessions in one story are
 // two people at two machines.
 type Session struct {
-	app    *RunningApp
-	ctx    context.Context
-	base   string // the app as this session's machine reaches it: through its own relay (net)
-	net    *netCut
-	scope  string // CSS prefix of the screen on show after OpenScreen: the chassis keeps every screen mounted
-	errors []string
+	app           *RunningApp
+	ctx           context.Context
+	base          string // the app as this session's machine reaches it: through its own relay (net)
+	net           *netCut
+	scope         string // CSS prefix of the screen on show after OpenScreen: the chassis keeps every screen mounted
+	passkeyAuthID webauthn.AuthenticatorID
+	errors        []string
 }
 
-// NewSession opens a fresh browser context on this machine (loopback): nobody signed in.
+// NewSession opens a fresh browser context on this machine (localhost): nobody signed in.
 func (a *RunningApp) NewSession() *Session {
 	a.t.Helper()
-	return a.newSession(loopbackHost)
+	return a.newSession("localhost", loopbackHost)
 }
 
 // NewSessionOnAnotherDevice opens a fresh browser context that reaches the app through this machine's network address,
@@ -38,20 +40,20 @@ func (a *RunningApp) NewSessionOnAnotherDevice() *Session {
 	if ip == "" {
 		a.t.Skip("apptest: this machine has no network address to act as a second device")
 	}
-	return a.newSession(ip)
+	return a.newSession(ip, ip)
 }
 
-// newSession opens a browser context whose machine reaches the app at host, through a relay the story can cut.
-func (a *RunningApp) newSession(host string) *Session {
+// newSession opens a browser context whose machine reaches the app at browserHost, through a relay on listenHost that the story can cut.
+func (a *RunningApp) newSession(browserHost, listenHost string) *Session {
 	a.t.Helper()
-	cut, err := newNetCut(host, a.port)
+	cut, err := newNetCut(listenHost, a.port)
 	if err != nil {
 		a.t.Fatalf("apptest: network relay: %v", err)
 	}
 	a.sessMu.Lock()
 	a.cuts = append(a.cuts, cut)
 	a.sessMu.Unlock()
-	base := "https://" + host + ":" + cut.port()
+	base := "https://" + browserHost + ":" + cut.port()
 	ctx, cancel := chromedp.NewContext(a.browser, chromedp.WithNewBrowserContext())
 	a.sessMu.Lock()
 	a.stopSessions = append(a.stopSessions, cancel)
@@ -88,6 +90,32 @@ func (a *RunningApp) newSession(host string) *Session {
 func (s *Session) OpenHome() *Session {
 	s.app.t.Helper()
 	s.do("open /", chromedp.Navigate(s.base+"/"))
+	return s
+}
+
+// EnablePasskey attaches a virtual CTAP2 platform authenticator with user verification to this session's browser context.
+func (s *Session) EnablePasskey() *Session {
+	s.app.t.Helper()
+	if s.passkeyAuthID != "" {
+		return s
+	}
+	var id webauthn.AuthenticatorID
+	s.do("enable passkey", chromedp.ActionFunc(func(ctx context.Context) error {
+		if err := webauthn.Enable().Do(ctx); err != nil {
+			return err
+		}
+		var err error
+		id, err = webauthn.AddVirtualAuthenticator(&webauthn.VirtualAuthenticatorOptions{
+			Protocol:                    webauthn.AuthenticatorProtocolCtap2,
+			Transport:                   webauthn.AuthenticatorTransportInternal,
+			HasResidentKey:              true,
+			HasUserVerification:         true,
+			IsUserVerified:              true,
+			AutomaticPresenceSimulation: true,
+		}).Do(ctx)
+		return err
+	}))
+	s.passkeyAuthID = id
 	return s
 }
 
