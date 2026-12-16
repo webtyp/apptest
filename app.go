@@ -50,6 +50,18 @@ type builtApp struct {
 
 func buildApp(t *testing.T, appRoot string) *builtApp {
 	t.Helper()
+	return buildAppWithTags(t, appRoot, devTag)
+}
+
+func buildAppProd(t *testing.T, appRoot string) *builtApp {
+	t.Helper()
+	return buildAppWithTags(t, appRoot, "")
+}
+
+var _ = buildAppProd
+
+func buildAppWithTags(t *testing.T, appRoot, buildTags string) *builtApp {
+	t.Helper()
 	root, err := filepath.Abs(appRoot)
 	if err != nil {
 		t.Fatalf("apptest: app root %s: %v", appRoot, err)
@@ -62,7 +74,13 @@ func buildApp(t *testing.T, appRoot string) *builtApp {
 	b := &builtApp{root: root, dsn: dsn, server: filepath.Join(tmp, "server"), migrate: filepath.Join(tmp, "migrate"),
 		publicDir: filepath.Join(tmp, "public"), failDir: filepath.Join(os.TempDir(), "apptest-failures")}
 
-	goBuild(t, root, "-tags", devTag, "-o", b.server, serverEntry)
+	mode := sitec.ModeRelease
+	if buildTags != "" {
+		goBuild(t, root, "-tags", buildTags, "-o", b.server, serverEntry)
+		mode = sitec.ModeDev
+	} else {
+		goBuild(t, root, "-o", b.server, serverEntry)
+	}
 	entry := ""
 	for _, e := range migrateEntries {
 		if _, err := os.Stat(filepath.Join(root, e)); err == nil {
@@ -75,7 +93,7 @@ func buildApp(t *testing.T, appRoot string) *builtApp {
 	}
 	goBuild(t, root, "-o", b.migrate, entry)
 
-	out, err := sitec.BuildWithConfig(sitec.BuildConfig{RootDir: root, Mode: sitec.ModeDev, OutputDir: b.publicDir})
+	out, err := sitec.BuildWithConfig(sitec.BuildConfig{RootDir: root, Mode: mode, OutputDir: b.publicDir})
 	if err != nil {
 		t.Fatalf("apptest: site build: %v", err)
 	}
@@ -119,6 +137,11 @@ type RunningApp struct {
 
 func (b *builtApp) start(t *testing.T) *RunningApp {
 	t.Helper()
+	return b.startWithEnv(t)
+}
+
+func (b *builtApp) startWithEnv(t *testing.T, extraEnv ...string) *RunningApp {
+	t.Helper()
 	testDSN, drop, err := postgres.NewEmptyDatabase(b.dsn, databasePrefix)
 	if err != nil {
 		t.Fatalf("apptest: empty database: %v", err)
@@ -135,7 +158,7 @@ func (b *builtApp) start(t *testing.T) *RunningApp {
 
 	port := freePort(t)
 	app.base, app.port = "https://"+loopbackHost+":"+port, port
-	app.launch()
+	app.launchWithEnv(extraEnv...)
 
 	lease, err := devbrowser.AcquireHeadless(context.Background())
 	if err != nil {
@@ -178,10 +201,17 @@ func (a *RunningApp) stop() {
 // launch starts the server binary on the app's port and database and waits until it is healthy.
 func (a *RunningApp) launch() {
 	a.t.Helper()
+	a.launchWithEnv()
+}
+
+// launchWithEnv starts the server binary with extra environment variables and waits until it is healthy.
+func (a *RunningApp) launchWithEnv(extraEnv ...string) {
+	a.t.Helper()
 	b := a.build
 	a.server = exec.Command(b.server, argPort+a.port, argPublicDir+b.publicDir)
 	a.server.Dir = b.root
-	a.server.Env = append(os.Environ(), envDatabase+"="+a.dsn, envSkipTruststore+"=1", envDevAutologin+"=", envDevNetwork+"=1")
+	envVars := append(os.Environ(), envDatabase+"="+a.dsn, envSkipTruststore+"=1", envDevAutologin+"=", envDevNetwork+"=1")
+	a.server.Env = append(envVars, extraEnv...)
 	a.server.Stdout, a.server.Stderr = a.logs, a.logs
 	if err := a.server.Start(); err != nil {
 		a.stop()
