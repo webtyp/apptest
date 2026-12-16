@@ -58,8 +58,6 @@ func buildAppProd(t *testing.T, appRoot string) *builtApp {
 	return buildAppWithTags(t, appRoot, "")
 }
 
-var _ = buildAppProd
-
 func buildAppWithTags(t *testing.T, appRoot, buildTags string) *builtApp {
 	t.Helper()
 	root, err := filepath.Abs(appRoot)
