@@ -29,3 +29,17 @@ doctor.LoseNetwork().FillField("reason", "dolor abdominal")   // this machine on
 app.RestartServer()                                            // an update, for everyone
 doctor.RegainNetwork().ExpectPageText("Todo sincronizado")
 ```
+
+## Pentest stories (`S-*`)
+
+Run the framework's security battery (`S-AUTH-01..03`, `S-RBAC-01`, `S-TENANT-01`, `S-MODEL-01`, `S-HTTP-01`, `S-OFFLINE-01`) against the real server (`!dev` for `S-AUTH-01`, `dev` for the rest) with `gotest -pentest`:
+
+```go
+//go:build pentest
+
+func TestPentest(t *testing.T) {
+	apptest.RunPentest(t, "..", apptest.PentestGiven{
+		SignInAdmin: signInAdmin,
+	})
+}
+```

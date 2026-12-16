@@ -10,3 +10,18 @@
 | [TestReadToolResult_TellsAReplyFromARefusal](../agent_tools_test.go) | ReadToolResult distinguishes a reply from a refusal |
 | [TestToolCallSuffixUsesVerb](../assistant_test.go) | Tool call suffix uses the action verb |
 | [TestToolFor_PicksTheOneToolOfTheEntityAndAction](../agent_tools_test.go) | ToolFor selects the entity and action WebMCP tool |
+| [TestDoRawRequest_DoesNotFollowRedirectsAndSendsHeadersAndCookies](../pentest_test.go) | DoRawRequest does not follow redirects and sends headers and cookies |
+| [TestPentestStories_RegistersAllFrameworkIDsWithoutDuplicates](../pentest_test.go) | PentestStories registers all 8 framework S-* IDs without duplicates |
+
+## Pentesting (S-*)
+
+| Id | Vector/Brecha | Historia | Estado |
+|---|---|---|---|
+| `S-AUTH-01` | `DEV_AUTOLOGIN` in `!dev` build | `DEV_AUTOLOGIN` is ignored (401) in production build | 🟢 |
+| `S-AUTH-02` | Revoked session / deactivated user | Deactivated user cookie returns 401 immediately | 🟢 |
+| `S-AUTH-03` | Missing 2FA step-up | Step-up mutation rejects session without 2FA (403) | 🟢 |
+| `S-RBAC-01` | Direct RPC without permission | Restricted user calling admin RPC returns 403 | 🟢 |
+| `S-TENANT-01` | Foreign `tenant_id` injection | Injecting foreign `tenant_id` returns 400/403 | 🟢 |
+| `S-MODEL-01` | `ServerOnly` field overwrite | Sending `ServerOnly` fields in Create/Update is rejected | 🟢 |
+| `S-HTTP-01` | CSP, cookies, CSRF | CSP active without `unsafe-eval`, `HttpOnly`/`SameSite` cookies, CSRF rejected | 🟢 |
+| `S-OFFLINE-01` | `IndexedDB` after `SignOut` | `SignOut` clears `IndexedDB` records | 🟢 |
