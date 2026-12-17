@@ -6,8 +6,8 @@ require (
 	webtyp.com/devbrowser v0.6.51
 	webtyp.com/env v0.1.7
 	webtyp.com/model v0.2.36
-	webtyp.com/postgres v0.4.57
-	webtyp.com/preferences v0.0.32
+	webtyp.com/postgres v0.4.58
+	webtyp.com/preferences v0.0.33
 	webtyp.com/sitec v0.2.142
 	webtyp.com/widget v0.6.61
 )
@@ -30,7 +30,7 @@ require (
 	webtyp.com/country v0.0.6 // indirect
 	webtyp.com/css v0.4.44 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
-	webtyp.com/ddl v0.0.67 // indirect
+	webtyp.com/ddl v0.0.68 // indirect
 	webtyp.com/deploy v0.2.120 // indirect
 	webtyp.com/device v0.1.4 // indirect
 	webtyp.com/dom v0.13.42 // indirect
@@ -55,7 +55,7 @@ require (
 	webtyp.com/pwa v0.2.64 // indirect
 	webtyp.com/router v0.5.28 // indirect
 	webtyp.com/screenshot v0.0.2 // indirect
-	webtyp.com/storage v0.2.15 // indirect
+	webtyp.com/storage v0.2.16 // indirect
 	webtyp.com/svg v0.3.46 // indirect
 	webtyp.com/time v0.6.8 // indirect
 	webtyp.com/tinygo v1.0.2 // indirect
