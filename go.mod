@@ -60,5 +60,5 @@ require (
 	webtyp.com/time v0.6.8 // indirect
 	webtyp.com/tinygo v1.0.2 // indirect
 	webtyp.com/unixid v0.3.6 // indirect
-	webtyp.com/webauthn v0.1.16 // indirect
+	webtyp.com/webauthn v0.1.35 // indirect
 )
