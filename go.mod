@@ -3,7 +3,7 @@ module webtyp.com/apptest
 go 1.27.4
 
 require (
-	webtyp.com/devbrowser v0.6.47
+	webtyp.com/devbrowser v0.6.48
 	webtyp.com/env v0.1.5
 	webtyp.com/model v0.2.35
 	webtyp.com/postgres v0.4.48
