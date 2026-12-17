@@ -492,7 +492,7 @@ func (s *Session) waitFor(step, expr string) {
 	for {
 		var ok bool
 		ctx, cancel := context.WithTimeout(s.ctx, stepTimeout)
-		err := chromedp.Run(ctx, chromedp.Evaluate(expr, &ok))
+		err := chromedp.Run(ctx, chromedp.Evaluate(expr, &ok, awaitPromise)) // an expression may answer a promise
 		cancel()
 		if err == nil && ok {
 			return
