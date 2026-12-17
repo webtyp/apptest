@@ -62,7 +62,7 @@ func (a *RunningApp) newSession(browserHost, listenHost string) *Session {
 	chromedp.ListenTarget(ctx, func(ev any) {
 		switch e := ev.(type) {
 		case *runtime.EventExceptionThrown:
-			s.errors = append(s.errors, "exception: "+e.ExceptionDetails.Text)
+			s.errors = append(s.errors, "exception: "+exceptionText(e.ExceptionDetails))
 		case *runtime.EventConsoleAPICalled:
 			if e.Type == runtime.APITypeError || e.Type == runtime.APITypeWarning || e.Type == runtime.APITypeLog {
 				var parts []string
@@ -235,6 +235,27 @@ func (s *Session) ChooseOption(field string, n int) *Session {
 			`el.selectedIndex=`+itoa(n)+`;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));el.blur();return true})()`, &ok))
 	if !ok {
 		s.fail("choose option "+itoa(n)+" of "+field, "no such option")
+	}
+	return s
+}
+
+// ChooseOptionWithText picks the option of the select named field whose visible text is text and leaves it, as
+// ChooseOption does; waits until that option arrives, because options loaded from the server arrive asynchronously.
+//
+// Example: s.ChooseOptionWithText("service_id", "Panendoscopía")
+func (s *Session) ChooseOptionWithText(field, text string) *Session {
+	s.app.t.Helper()
+	sel := s.scope + `select[name="` + field + `"]`
+	t := jsString(text)
+	s.waitFor("wait for "+text+" in "+field,
+		`(function(){var el=document.querySelector(`+jsString(sel)+`);return !!el && Array.prototype.some.call(el.options,function(o){return o.text.trim()===`+t+`})})()`)
+	var ok bool
+	s.do("choose "+t+" in "+field,
+		chromedp.Evaluate(`(function(){var el=document.querySelector(`+jsString(sel)+`);if(!el)return false;`+
+			`var i=Array.prototype.findIndex.call(el.options,function(o){return o.text.trim()===`+t+`});if(i<0)return false;`+
+			`el.selectedIndex=i;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));el.blur();return true})()`, &ok))
+	if !ok {
+		s.fail("choose "+t+" in "+field, "no such option")
 	}
 	return s
 }
@@ -514,3 +535,12 @@ func jsString(s string) string {
 }
 
 func itoa(n int) string { return strconv.Itoa(n) }
+
+// exceptionText is what a story prints for an uncaught browser exception: the browser's own text says only «Uncaught»,
+// the thrown value's description carries the message and the stack.
+func exceptionText(d *runtime.ExceptionDetails) string {
+	if d.Exception != nil && d.Exception.Description != "" {
+		return d.Text + " " + d.Exception.Description
+	}
+	return d.Text
+}
