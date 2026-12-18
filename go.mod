@@ -8,7 +8,7 @@ require (
 	webtyp.com/model v0.2.36
 	webtyp.com/postgres v0.4.58
 	webtyp.com/preferences v0.0.35
-	webtyp.com/sitec v0.2.145
+	webtyp.com/sitec v0.2.146
 	webtyp.com/widget v0.6.61
 )
 
@@ -42,7 +42,7 @@ require (
 	webtyp.com/fmt v1.0.5 // indirect
 	webtyp.com/font v0.0.8 // indirect
 	webtyp.com/goesm v0.1.3 // indirect
-	webtyp.com/html v0.0.36 // indirect
+	webtyp.com/html v0.0.42 // indirect
 	webtyp.com/image v0.1.30 // indirect
 	webtyp.com/input v0.2.20 // indirect
 	webtyp.com/js v0.1.12 // indirect
@@ -52,7 +52,7 @@ require (
 	webtyp.com/mcp v0.3.57 // indirect
 	webtyp.com/minify/v2 v2.25.1 // indirect
 	webtyp.com/modfind v0.0.11 // indirect
-	webtyp.com/pwa v0.2.66 // indirect
+	webtyp.com/pwa v0.2.67 // indirect
 	webtyp.com/router v0.5.28 // indirect
 	webtyp.com/screenshot v0.0.2 // indirect
 	webtyp.com/storage v0.2.16 // indirect
