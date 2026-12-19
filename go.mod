@@ -8,7 +8,7 @@ require (
 	webtyp.com/model v0.2.36
 	webtyp.com/postgres v0.4.59
 	webtyp.com/preferences v0.0.35
-	webtyp.com/sitec v0.2.149
+	webtyp.com/sitec v0.2.150
 	webtyp.com/widget v0.6.61
 )
 
@@ -22,6 +22,7 @@ require (
 	golang.org/x/sync v0.23.0 // indirect
 	golang.org/x/tools v0.51.0 // indirect
 	webtyp.com/artifacts v0.1.20 // indirect
+	webtyp.com/await v0.1.3 // indirect
 	webtyp.com/base64 v0.0.6 // indirect
 	webtyp.com/buildassets v0.0.1 // indirect
 	webtyp.com/calendar v0.1.1 // indirect
@@ -43,7 +44,7 @@ require (
 	webtyp.com/font v0.0.8 // indirect
 	webtyp.com/goesm v0.1.3 // indirect
 	webtyp.com/html v0.0.42 // indirect
-	webtyp.com/image v0.1.36 // indirect
+	webtyp.com/image v0.1.37 // indirect
 	webtyp.com/input v0.2.20 // indirect
 	webtyp.com/js v0.1.14 // indirect
 	webtyp.com/json v0.5.40 // indirect
