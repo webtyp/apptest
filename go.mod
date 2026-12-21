@@ -3,12 +3,12 @@ module webtyp.com/apptest
 go 1.27.4
 
 require (
-	webtyp.com/devbrowser v0.6.52
+	webtyp.com/devbrowser v0.6.53
 	webtyp.com/env v0.1.8
 	webtyp.com/model v0.2.36
 	webtyp.com/postgres v0.4.59
-	webtyp.com/preferences v0.0.35
-	webtyp.com/sitec v0.2.151
+	webtyp.com/preferences v0.0.36
+	webtyp.com/sitec v0.2.152
 	webtyp.com/widget v0.6.61
 )
 
@@ -44,21 +44,21 @@ require (
 	webtyp.com/font v0.0.8 // indirect
 	webtyp.com/goesm v0.1.3 // indirect
 	webtyp.com/html v0.0.42 // indirect
-	webtyp.com/image v0.1.37 // indirect
+	webtyp.com/image v0.1.38 // indirect
 	webtyp.com/input v0.2.20 // indirect
 	webtyp.com/js v0.1.14 // indirect
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/keyring v0.2.13 // indirect
 	webtyp.com/lang v0.1.25 // indirect
-	webtyp.com/mcp v0.3.57 // indirect
+	webtyp.com/mcp v0.3.58 // indirect
 	webtyp.com/minify/v2 v2.25.1 // indirect
 	webtyp.com/modfind v0.0.11 // indirect
 	webtyp.com/pwa v0.2.69 // indirect
-	webtyp.com/router v0.5.28 // indirect
+	webtyp.com/router v0.5.29 // indirect
 	webtyp.com/screenshot v0.0.2 // indirect
 	webtyp.com/storage v0.2.16 // indirect
 	webtyp.com/svg v0.3.56 // indirect
-	webtyp.com/time v0.6.8 // indirect
+	webtyp.com/time v0.6.9 // indirect
 	webtyp.com/tinygo v1.0.2 // indirect
-	webtyp.com/unixid v0.3.7 // indirect
+	webtyp.com/unixid v0.3.8 // indirect
 )
