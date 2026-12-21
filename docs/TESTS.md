@@ -27,3 +27,4 @@
 | `S-MODEL-01` | `ServerOnly` field overwrite | Sending `ServerOnly` fields in Create/Update is rejected | 🟢 |
 | `S-HTTP-01` | CSP, cookies, CSRF | CSP active without `unsafe-eval`, `HttpOnly`/`SameSite` cookies, CSRF rejected | 🟢 |
 | `S-OFFLINE-01` | `IndexedDB` after `SignOut` | `SignOut` clears `IndexedDB` records | 🟢 |
+| [TestRunStaticSite_ASessionCallsAFunctionThePageExposes](../site_test.go) | RunStaticSite builds a site with no server or database and CallPageFunction reaches the function the page exposes |

@@ -19,6 +19,24 @@ s.OpenScreen("service_catalog.services").ExpectNoAgentTools()          // the ap
 
 Level 2 runs the real model in the browser: `AskAssistant(text)` with `RunAssistantLevel2` (`WEBTYP_AI_LEVEL2=1`, 9 of 10).
 
+## A site with no server (`RunStaticSite`)
+
+A library that runs in the page (a component, `pdf`) is tested in Chrome without a server or a database: `RunStaticSite`
+builds the site rooted at its `tests/browser/` module, serves its files and drives it as a person. `RunningSite` offers only
+`NewSession`: a site has no server to stop and no database, so asking for one does not compile.
+
+```go
+var TwoSearchesShareAPage = apptest.SiteStory{ID: "H-SELECT-01", Says: "two searches on one screen pick their own option",
+	Run: func(site *apptest.RunningSite) {
+		visitor := site.NewSession().OpenScreen("selectsearch.two").ChooseOptionWithText("first", "Option A")
+		visitor.ExpectPageText("Option A")
+		reply := visitor.CallPageFunction("renderDocument", `{"title":"Invoice"}`) // a function the page exposes on window
+		_ = reply
+	}}
+
+func TestSelectSearch(t *testing.T) { apptest.RunStaticSite(t, ".", TwoSearchesShareAPage) }
+```
+
 ## Network and server steps
 
 Each session reaches the app through its own relay, so cutting one person's network leaves the others connected.
