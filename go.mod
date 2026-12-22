@@ -3,12 +3,12 @@ module webtyp.com/apptest
 go 1.27.4
 
 require (
-	webtyp.com/devbrowser v0.6.53
+	webtyp.com/devbrowser v0.6.54
 	webtyp.com/env v0.1.8
 	webtyp.com/model v0.2.36
-	webtyp.com/postgres v0.4.59
+	webtyp.com/postgres v0.4.60
 	webtyp.com/preferences v0.0.36
-	webtyp.com/sitec v0.2.152
+	webtyp.com/sitec v0.2.153
 	webtyp.com/widget v0.6.61
 )
 
@@ -33,7 +33,7 @@ require (
 	webtyp.com/dbus v0.1.1 // indirect
 	webtyp.com/ddl v0.0.68 // indirect
 	webtyp.com/deploy v0.2.120 // indirect
-	webtyp.com/device v0.1.5 // indirect
+	webtyp.com/device v0.1.6 // indirect
 	webtyp.com/dom v0.13.48 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/fetch v0.1.34 // indirect
