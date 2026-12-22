@@ -319,6 +319,11 @@ func (s *Session) Find(c widget.Class) *Element {
 	return &Element{s: s, sel: s.scope + "." + string(c), what: string(c)}
 }
 
+// FindRole points at every element with the accessibility role (option, tab, menuitem…): what a screen reader announces.
+func (s *Session) FindRole(role string) *Element {
+	return &Element{s: s, sel: s.scope + `[role="` + role + `"]`, what: "role " + role}
+}
+
 // FindButton points at the button named name (a control's own name attribute, e.g. crudview's "cv-crudtoggle").
 func (s *Session) FindButton(name string) *Element {
 	return &Element{s: s, sel: s.scope + `button[name="` + name + `"]`, what: "button " + name}
@@ -445,6 +450,24 @@ func (e *Element) ExpectNotState(st widget.State) {
 	e.s.waitFor("expect "+e.what+" not "+st.Key(), `(function(){var el=`+e.js()+`;return !!el && el.getAttribute(`+jsString(st.Key())+`) !== `+jsString(st.Value())+`})()`)
 }
 
+// ExpectAttr waits until the element carries the attribute with the value (aria-expanded, aria-selected, href…).
+func (e *Element) ExpectAttr(name, want string) {
+	e.s.app.t.Helper()
+	e.s.waitFor("expect "+e.what+" "+name+"="+want, `(function(){var el=`+e.js()+`;return !!el && el.getAttribute(`+jsString(name)+`) === `+jsString(want)+`})()`)
+}
+
+// ExpectNoAttr waits until the element exists and does not carry the attribute (a locked header has no tabindex).
+func (e *Element) ExpectNoAttr(name string) {
+	e.s.app.t.Helper()
+	e.s.waitFor("expect "+e.what+" without "+name, `(function(){var el=`+e.js()+`;return !!el && !el.hasAttribute(`+jsString(name)+`)})()`)
+}
+
+// ExpectFocused waits until the element is the one the keyboard is on.
+func (e *Element) ExpectFocused() {
+	e.s.app.t.Helper()
+	e.s.waitFor("expect "+e.what+" focused", `(function(){var el=`+e.js()+`;return !!el && document.activeElement === el})()`)
+}
+
 // Count is how many such elements the page has right now.
 func (e *Element) Count() int {
 	e.s.app.t.Helper()
@@ -479,6 +502,22 @@ func (e *Element) Search(query string) {
 			`el.dispatchEvent(new Event("input",{bubbles:true}));`+
 			`el.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",code:"Enter",bubbles:true}));`+
 			`el.dispatchEvent(new Event("change",{bubbles:true}))})()`, nil))
+}
+
+// Type writes text into the input element as a person typing does (an input event, no Enter, no leaving the field).
+func (e *Element) Type(text string) {
+	e.s.app.t.Helper()
+	e.s.waitFor("wait for "+e.what, `(function(){var el=`+e.js()+`;return !!el && el.getClientRects().length > 0})()`)
+	e.s.do("type "+text,
+		chromedp.Evaluate(`(function(){var el=`+e.js()+`;if(!el)return;el.focus();el.value=`+jsString(text)+`;el.dispatchEvent(new Event("input",{bubbles:true}))})()`, nil))
+}
+
+// Press presses a key (its KeyboardEvent key: "Enter", "Escape", "ArrowRight") on the element, as a person at the keyboard does.
+func (e *Element) Press(key string) {
+	e.s.app.t.Helper()
+	e.s.waitFor("wait for "+e.what, `(function(){var el=`+e.js()+`;return !!el && el.getClientRects().length > 0})()`)
+	e.s.do("press "+key,
+		chromedp.Evaluate(`(function(){var el=`+e.js()+`;if(!el)return;el.focus();el.dispatchEvent(new KeyboardEvent("keydown",{key:`+jsString(key)+`,code:`+jsString(key)+`,bubbles:true}))})()`, nil))
 }
 
 // do runs actions with the step timeout; on failure it saves a screenshot and the page's console errors and fails.
