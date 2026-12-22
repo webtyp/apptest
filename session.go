@@ -468,6 +468,19 @@ func (e *Element) ExpectFocused() {
 	e.s.waitFor("expect "+e.what+" focused", `(function(){var el=`+e.js()+`;return !!el && document.activeElement === el})()`)
 }
 
+// IsVisible answers now, without waiting, whether the element is on screen: for a driver that opens a list only
+// when it is closed. A story checks with ExpectVisible, which waits.
+func (e *Element) IsVisible() bool {
+	e.s.app.t.Helper()
+	var ok bool
+	ctx, cancel := context.WithTimeout(e.s.ctx, stepTimeout)
+	defer cancel()
+	if err := chromedp.Run(ctx, chromedp.Evaluate(`(function(){var el=`+e.js()+`;return !!el && el.getClientRects().length > 0})()`, &ok)); err != nil {
+		e.s.fail("look at "+e.what, err.Error())
+	}
+	return ok
+}
+
 // Count is how many such elements the page has right now.
 func (e *Element) Count() int {
 	e.s.app.t.Helper()
@@ -481,13 +494,15 @@ func (e *Element) Count() int {
 }
 
 // Click clicks the first such element. It clicks the element itself, not a screen point: a screen slides in when it
-// opens, and a click at coordinates during the slide lands on whatever is there at that moment.
+// opens, and a click at coordinates during the slide lands on whatever is there at that moment. It first moves the
+// keyboard focus to it, as a mouse press on a button does in Chrome: a bare el.click() leaves focus where it was, and a
+// story then passes where a person loses focus (a field opened from a menu whose button takes the focus back).
 func (e *Element) Click() {
 	e.s.app.t.Helper()
 	var ok bool
 	e.s.waitFor("wait for "+e.what, `(function(){var el=`+e.js()+`;return !!el && el.getClientRects().length > 0})()`)
 	e.s.do("click "+e.what,
-		chromedp.Evaluate(`(function(){var el=`+e.js()+`;if(!el)return false;el.click();return true})()`, &ok))
+		chromedp.Evaluate(`(function(){var el=`+e.js()+`;if(!el)return false;if(el.focus)el.focus({preventScroll:true});el.click();return true})()`, &ok))
 	if !ok {
 		e.s.fail("click "+e.what, "element gone before the click")
 	}
