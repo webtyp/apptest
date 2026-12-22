@@ -4,11 +4,11 @@ go 1.27.4
 
 require (
 	webtyp.com/devbrowser v0.6.54
-	webtyp.com/env v0.1.8
+	webtyp.com/env v0.1.9
 	webtyp.com/model v0.2.36
 	webtyp.com/postgres v0.4.60
 	webtyp.com/preferences v0.0.36
-	webtyp.com/sitec v0.2.153
+	webtyp.com/sitec v0.2.154
 	webtyp.com/widget v0.6.61
 )
 
@@ -48,7 +48,7 @@ require (
 	webtyp.com/input v0.2.20 // indirect
 	webtyp.com/js v0.1.14 // indirect
 	webtyp.com/json v0.5.40 // indirect
-	webtyp.com/keyring v0.2.13 // indirect
+	webtyp.com/keyring v0.2.14 // indirect
 	webtyp.com/lang v0.1.25 // indirect
 	webtyp.com/mcp v0.3.58 // indirect
 	webtyp.com/minify/v2 v2.25.1 // indirect
