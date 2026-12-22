@@ -439,6 +439,12 @@ func (e *Element) ExpectState(st widget.State) {
 	e.s.waitFor("expect "+e.what+" "+st.Key(), `(function(){var el=`+e.js()+`;return !!el && el.getAttribute(`+jsString(st.Key())+`) === `+jsString(st.Value())+`})()`)
 }
 
+// ExpectNotState waits until the element exists and does not carry the state: what a person sees when it is off.
+func (e *Element) ExpectNotState(st widget.State) {
+	e.s.app.t.Helper()
+	e.s.waitFor("expect "+e.what+" not "+st.Key(), `(function(){var el=`+e.js()+`;return !!el && el.getAttribute(`+jsString(st.Key())+`) !== `+jsString(st.Value())+`})()`)
+}
+
 // Count is how many such elements the page has right now.
 func (e *Element) Count() int {
 	e.s.app.t.Helper()
