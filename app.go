@@ -17,6 +17,7 @@ import (
 
 	"webtyp.com/devbrowser"
 	"webtyp.com/env"
+	"webtyp.com/lang"
 	"webtyp.com/postgres"
 	"webtyp.com/sitec"
 )
@@ -101,7 +102,35 @@ func buildAppWithTags(t *testing.T, appRoot, buildTags string) *builtApp {
 	if err := out.WriteTo(sitec.NewOsFS()); err != nil {
 		t.Fatalf("apptest: site write: %v", err)
 	}
+	loadSiteTranslations(t, b.publicDir)
 	return b
+}
+
+// loadSiteTranslations loads the compiled lang.<hash>.json bundle (when sitec emitted one)
+// into webtyp/lang so lang.Translate calls inside stories match the language the browser renders.
+func loadSiteTranslations(t testing.TB, publicDir string) {
+	t.Helper()
+	matches, err := filepath.Glob(filepath.Join(publicDir, "lang.*.json"))
+	if err != nil {
+		t.Fatalf("apptest: glob translations: %v", err)
+	}
+	if len(matches) == 0 {
+		matches, err = filepath.Glob(filepath.Join(publicDir, "lang.json"))
+		if err != nil {
+			t.Fatalf("apptest: glob translations: %v", err)
+		}
+	}
+	if len(matches) == 0 {
+		return
+	}
+	data, err := os.ReadFile(matches[0])
+	if err != nil {
+		t.Fatalf("apptest: read translations %s: %v", matches[0], err)
+	}
+	if err := lang.Load(data); err != nil {
+		t.Fatalf("apptest: load translations %s: %v", matches[0], err)
+	}
+	lang.OutLang()
 }
 
 func goBuild(t *testing.T, dir string, args ...string) {

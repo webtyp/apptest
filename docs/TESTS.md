@@ -28,3 +28,4 @@
 | `S-HTTP-01` | CSP, cookies, CSRF | CSP active without `unsafe-eval`, `HttpOnly`/`SameSite` cookies, CSRF rejected | 🟢 |
 | `S-OFFLINE-01` | `IndexedDB` after `SignOut` | `SignOut` clears `IndexedDB` records | 🟢 |
 | [TestRunStaticSite_ASessionCallsAFunctionThePageExposes](../site_test.go) | RunStaticSite builds a site with no server or database and CallPageFunction reaches the function the page exposes |
+| [TestLoadSiteTranslations](../lang_test.go) | loadSiteTranslations loads lang.<hash>.json so lang.Translate in stories matches the browser language |
