@@ -9,7 +9,7 @@ require (
 	webtyp.com/model v0.2.38
 	webtyp.com/postgres v0.4.62
 	webtyp.com/preferences v0.0.43
-	webtyp.com/sitec v0.2.166
+	webtyp.com/sitec v0.2.167
 	webtyp.com/widget v0.6.61
 )
 
@@ -33,7 +33,7 @@ require (
 	webtyp.com/css v0.4.50 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
 	webtyp.com/ddl v0.0.69 // indirect
-	webtyp.com/deploy v0.2.126 // indirect
+	webtyp.com/deploy v0.2.127 // indirect
 	webtyp.com/device v0.1.7 // indirect
 	webtyp.com/dom v0.13.48 // indirect
 	webtyp.com/escape v0.1.0 // indirect
