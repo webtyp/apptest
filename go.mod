@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	webtyp.com/devbrowser v0.6.57
-	webtyp.com/env v0.1.12
+	webtyp.com/env v0.1.13
 	webtyp.com/lang v0.1.27
 	webtyp.com/model v0.2.38
 	webtyp.com/postgres v0.4.62
