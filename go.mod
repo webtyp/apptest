@@ -3,7 +3,7 @@ module webtyp.com/apptest
 go 1.27.4
 
 require (
-	webtyp.com/devbrowser v0.6.60
+	webtyp.com/devbrowser v0.6.61
 	webtyp.com/env v0.1.13
 	webtyp.com/lang v0.1.30
 	webtyp.com/model v0.3.0
@@ -50,7 +50,7 @@ require (
 	webtyp.com/js v0.1.15 // indirect
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/keyring v0.2.17 // indirect
-	webtyp.com/mcp v0.3.61 // indirect
+	webtyp.com/mcp v0.3.62 // indirect
 	webtyp.com/minify/v2 v2.25.1 // indirect
 	webtyp.com/modfind v0.0.12 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
