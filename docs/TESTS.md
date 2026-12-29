@@ -5,6 +5,7 @@
 | [TestElement_CountKeepsOnlyTheMatchesOfItsFilters](../session_test.go) | Element.WithText and Child filter matched elements |
 | [TestBrowserData_SeesLocalRecordsAndThePersonChoices](../browserdata_test.go) | LocalRecords lists the IndexedDB stores that keep records (an empty database lists nothing); ExpectNoPersonChoices sees the person's preferences entry |
 | [TestOptions_SeeWhetherASelectOffersAText](../options_test.go) | ExpectOption / ExpectNoOption see whether a select offers a visible text |
+| [TestRunningApp_SaysAtOnceThatTheServerClosed](../server_exit_test.go) | a server that closes while starting fails the story at once and says so, without waiting the whole start timeout |
 | [TestEvalLevel2Threshold](../assistant_test.go) | Level 2 assistant requires 9 of 10 runs |
 | [TestNetCut_CutDropsOpenConnectionsAndRefusesNewOnes](../netcut_test.go) | cutting drops open connections and refuses new ones |
 | [TestNetCut_RestoreOpensTheSameAddressAgain](../netcut_test.go) | restoring reopens the same address and carries traffic |

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/tls"
+	"fmt"
 	"net"
 	"net/http"
 	"os"
@@ -151,7 +152,8 @@ type RunningApp struct {
 	failDir string
 
 	build  *builtApp
-	server *exec.Cmd // nil while stopped (StopServer)
+	server *exec.Cmd     // nil while stopped (StopServer)
+	exited chan struct{} // closed when the server process ends, by itself or by halt
 	logs   *lockedBuffer
 	cuts   []*netCut // one per session: closed at stop
 	drop   func() error
@@ -235,45 +237,61 @@ func (a *RunningApp) launch() {
 func (a *RunningApp) launchWithEnv(extraEnv ...string) {
 	a.t.Helper()
 	b := a.build
-	a.server = exec.Command(b.server, argPort+a.port, argPublicDir+b.publicDir)
-	a.server.Dir = b.root
+	server := exec.Command(b.server, argPort+a.port, argPublicDir+b.publicDir)
+	server.Dir = b.root
 	envVars := append(os.Environ(), envDatabase+"="+a.dsn, envSkipTruststore+"=1", envDevAutologin+"=", envDevNetwork+"=1")
-	a.server.Env = append(envVars, extraEnv...)
-	a.server.Stdout, a.server.Stderr = a.logs, a.logs
-	if err := a.server.Start(); err != nil {
+	server.Env = append(envVars, extraEnv...)
+	server.Stdout, server.Stderr = a.logs, a.logs
+	if err := a.startServer(server); err != nil {
 		a.stop()
 		a.t.Fatalf("apptest: server start: %v", err)
 	}
-	if !a.waitHealthy() {
+	if err := a.waitHealthy(); err != nil {
 		a.stop()
-		a.t.Fatalf("apptest: server not healthy after %s\n%s", startTimeout, a.logs.String())
+		a.t.Fatalf("%v\n%s", err, a.logs.String())
 	}
+}
+
+// startServer starts the server process and watches for its end: exec.Cmd only knows a process ended after Wait.
+func (a *RunningApp) startServer(server *exec.Cmd) error {
+	if err := server.Start(); err != nil {
+		return err
+	}
+	exited := make(chan struct{})
+	a.server, a.exited = server, exited
+	go func() {
+		_ = server.Wait()
+		close(exited)
+	}()
+	return nil
 }
 
 // halt kills the server process, if running.
 func (a *RunningApp) halt() {
-	if a.server != nil && a.server.Process != nil {
+	if a.server != nil {
 		_ = a.server.Process.Kill()
-		_ = a.server.Wait()
+		<-a.exited
 	}
 	a.server = nil
 }
 
-func (a *RunningApp) waitHealthy() bool {
+// waitHealthy waits until the server answers its health path; the error says whether it closed or never answered.
+func (a *RunningApp) waitHealthy() error {
 	deadline := time.Now().Add(startTimeout)
 	for time.Now().Before(deadline) {
 		if resp, err := insecureClient.Get(a.base + healthPath); err == nil {
 			resp.Body.Close()
 			if resp.StatusCode == http.StatusOK {
-				return true
+				return nil
 			}
 		}
-		if a.server.ProcessState != nil {
-			return false
+		select {
+		case <-a.exited:
+			return fmt.Errorf("apptest: the server closed before it answered %s (%s)", healthPath, a.server.ProcessState)
+		case <-time.After(200 * time.Millisecond):
 		}
-		time.Sleep(200 * time.Millisecond)
 	}
-	return false
+	return fmt.Errorf("apptest: server not healthy after %s", startTimeout)
 }
 
 // networkAddress is the first non-loopback IPv4 address of this machine, "" when it has none. The app sees a browser
