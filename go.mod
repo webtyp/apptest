@@ -9,7 +9,7 @@ require (
 	webtyp.com/model v0.3.2
 	webtyp.com/postgres v0.5.2
 	webtyp.com/preferences v0.0.46
-	webtyp.com/sitec v0.2.175
+	webtyp.com/sitec v0.2.176
 	webtyp.com/widget v0.6.62
 )
 
@@ -59,7 +59,7 @@ require (
 	webtyp.com/router v0.5.33 // indirect
 	webtyp.com/screenshot v0.0.2 // indirect
 	webtyp.com/storage v0.3.0 // indirect
-	webtyp.com/svg v0.3.56 // indirect
+	webtyp.com/svg v0.3.57 // indirect
 	webtyp.com/time v0.7.1 // indirect
 	webtyp.com/tinygo v1.0.2 // indirect
 	webtyp.com/unixid v0.3.10 // indirect
