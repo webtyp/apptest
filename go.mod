@@ -8,8 +8,8 @@ require (
 	webtyp.com/lang v0.1.31
 	webtyp.com/model v0.3.2
 	webtyp.com/postgres v0.5.3
-	webtyp.com/preferences v0.0.49
-	webtyp.com/sitec v0.2.181
+	webtyp.com/preferences v0.0.50
+	webtyp.com/sitec v0.2.182
 	webtyp.com/widget v0.6.62
 )
 
@@ -22,7 +22,7 @@ require (
 	golang.org/x/mod v0.41.0 // indirect
 	golang.org/x/sync v0.23.0 // indirect
 	golang.org/x/tools v0.51.0 // indirect
-	webtyp.com/artifacts v0.1.30 // indirect
+	webtyp.com/artifacts v0.1.31 // indirect
 	webtyp.com/await v0.1.5 // indirect
 	webtyp.com/base64 v0.0.7 // indirect
 	webtyp.com/buildassets v0.0.1 // indirect
@@ -36,7 +36,7 @@ require (
 	webtyp.com/ddl v0.0.71 // indirect
 	webtyp.com/deploy v0.4.1 // indirect
 	webtyp.com/device v0.1.9 // indirect
-	webtyp.com/dom v0.13.50 // indirect
+	webtyp.com/dom v0.13.51 // indirect
 	webtyp.com/escape v0.1.2 // indirect
 	webtyp.com/fetch v0.1.36 // indirect
 	webtyp.com/filepath v0.1.3 // indirect
@@ -45,8 +45,8 @@ require (
 	webtyp.com/fmt v1.0.6 // indirect
 	webtyp.com/font v0.0.8 // indirect
 	webtyp.com/goesm v0.1.3 // indirect
-	webtyp.com/html v0.0.47 // indirect
-	webtyp.com/image v0.1.46 // indirect
+	webtyp.com/html v0.0.48 // indirect
+	webtyp.com/image v0.1.47 // indirect
 	webtyp.com/input v0.2.27 // indirect
 	webtyp.com/js v0.1.15 // indirect
 	webtyp.com/json v0.5.40 // indirect
@@ -55,11 +55,11 @@ require (
 	webtyp.com/minify/v2 v2.25.1 // indirect
 	webtyp.com/modfind v0.0.13 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
-	webtyp.com/pwa v0.3.7 // indirect
+	webtyp.com/pwa v0.3.8 // indirect
 	webtyp.com/router v0.5.34 // indirect
 	webtyp.com/screenshot v0.0.2 // indirect
 	webtyp.com/storage v0.3.1 // indirect
-	webtyp.com/svg v0.3.59 // indirect
+	webtyp.com/svg v0.3.60 // indirect
 	webtyp.com/time v0.7.2 // indirect
 	webtyp.com/tinygo v1.0.2 // indirect
 	webtyp.com/unixid v0.3.11 // indirect
