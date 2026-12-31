@@ -5,10 +5,10 @@ go 1.27.4
 require (
 	webtyp.com/devbrowser v0.7.4
 	webtyp.com/env v0.1.15
-	webtyp.com/lang v0.1.30
+	webtyp.com/lang v0.1.31
 	webtyp.com/model v0.3.2
-	webtyp.com/postgres v0.5.2
-	webtyp.com/preferences v0.0.46
+	webtyp.com/postgres v0.5.3
+	webtyp.com/preferences v0.0.48
 	webtyp.com/sitec v0.2.176
 	webtyp.com/widget v0.6.62
 )
@@ -33,7 +33,7 @@ require (
 	webtyp.com/country v0.0.10 // indirect
 	webtyp.com/css v0.4.54 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
-	webtyp.com/ddl v0.0.70 // indirect
+	webtyp.com/ddl v0.0.71 // indirect
 	webtyp.com/deploy v0.2.128 // indirect
 	webtyp.com/device v0.1.9 // indirect
 	webtyp.com/dom v0.13.49 // indirect
@@ -56,11 +56,11 @@ require (
 	webtyp.com/modfind v0.0.12 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/pwa v0.3.4 // indirect
-	webtyp.com/router v0.5.33 // indirect
+	webtyp.com/router v0.5.34 // indirect
 	webtyp.com/screenshot v0.0.2 // indirect
-	webtyp.com/storage v0.3.0 // indirect
+	webtyp.com/storage v0.3.1 // indirect
 	webtyp.com/svg v0.3.57 // indirect
-	webtyp.com/time v0.7.1 // indirect
+	webtyp.com/time v0.7.2 // indirect
 	webtyp.com/tinygo v1.0.2 // indirect
-	webtyp.com/unixid v0.3.10 // indirect
+	webtyp.com/unixid v0.3.11 // indirect
 )
