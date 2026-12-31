@@ -9,7 +9,7 @@ require (
 	webtyp.com/model v0.3.0
 	webtyp.com/postgres v0.4.63
 	webtyp.com/preferences v0.0.45
-	webtyp.com/sitec v0.2.171
+	webtyp.com/sitec v0.2.172
 	webtyp.com/widget v0.6.61
 )
 
