@@ -4,12 +4,12 @@ go 1.27.4
 
 require (
 	webtyp.com/devbrowser v0.7.5
-	webtyp.com/env v0.1.15
+	webtyp.com/env v0.1.16
 	webtyp.com/lang v0.1.31
 	webtyp.com/model v0.3.2
 	webtyp.com/postgres v0.5.3
 	webtyp.com/preferences v0.0.49
-	webtyp.com/sitec v0.2.179
+	webtyp.com/sitec v0.2.180
 	webtyp.com/widget v0.6.62
 )
 
@@ -24,7 +24,7 @@ require (
 	golang.org/x/tools v0.51.0 // indirect
 	webtyp.com/artifacts v0.1.29 // indirect
 	webtyp.com/await v0.1.5 // indirect
-	webtyp.com/base64 v0.0.6 // indirect
+	webtyp.com/base64 v0.0.7 // indirect
 	webtyp.com/buildassets v0.0.1 // indirect
 	webtyp.com/calendar v0.1.1 // indirect
 	webtyp.com/color v0.1.29 // indirect
@@ -50,7 +50,7 @@ require (
 	webtyp.com/input v0.2.27 // indirect
 	webtyp.com/js v0.1.15 // indirect
 	webtyp.com/json v0.5.40 // indirect
-	webtyp.com/keyring v0.2.20 // indirect
+	webtyp.com/keyring v0.2.21 // indirect
 	webtyp.com/mcp v0.3.64 // indirect
 	webtyp.com/minify/v2 v2.25.1 // indirect
 	webtyp.com/modfind v0.0.13 // indirect
